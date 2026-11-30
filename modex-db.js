@@ -32,12 +32,14 @@
       box.id = 'mxLogin';
       box.innerHTML = `<form>
         <h1>ОБД Модекс · Планирование</h1>
-        <p>Войдите под рабочей почтой. Доступ выдаёт отдел планирования и контроля.</p>
+        <p>Вход нужен только для ввода данных. Доступ выдаёт отдел планирования и контроля.</p>
         <input id="mxEmail" type="email" placeholder="Почта" autocomplete="username" required>
         <input id="mxPass" type="password" placeholder="Пароль" autocomplete="current-password" required>
         <div class="err" id="mxErr"></div>
-        <button type="submit">Войти</button></form>`;
+        <button type="submit">Войти</button>
+        <button type="button" id="mxCancel" style="background:transparent;color:inherit;border:1px solid var(--line,#ccd)">Отмена — только просмотр</button></form>`;
       document.body.appendChild(box);
+      document.getElementById('mxCancel').onclick = () => { box.style.display = 'none'; };
       box.querySelector('form').onsubmit = async e => {
         e.preventDefault();
         const err = document.getElementById('mxErr'), btn = box.querySelector('button');
@@ -50,17 +52,23 @@
         if (error) err.textContent = /invalid/i.test(error.message) ? 'Неверная почта или пароль' : error.message;
       };
     }
+    box.style.display = 'flex';
     if (msg) document.getElementById('mxErr').textContent = msg;
   }
 
-  function addLogout() {
+  function addAuthButton() {
     if (document.getElementById('mxOut')) return;
     const st = document.getElementById('dbState');
     if (!st || !st.parentNode) return;
     const b = document.createElement('button');
     b.id = 'mxOut'; b.type = 'button';
-    b.textContent = 'Выйти' + (me && me.name ? ' (' + me.name + ')' : '');
-    b.onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    if (session) {
+      b.textContent = 'Выйти' + (me && me.name ? ' (' + me.name + ')' : '');
+      b.onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    } else {
+      b.textContent = 'Войти для ввода';
+      b.onclick = () => showLogin();
+    }
     st.parentNode.appendChild(b);
   }
 
@@ -79,10 +87,9 @@
       if (ev === 'SIGNED_OUT') location.reload();
       session = s;
     });
-    if (!session) { showLogin(); return; }   // ждём входа; после входа страница перезагрузится
-    await loadMe();
+    if (session) await loadMe();          // без входа — просмотр для всех
     readyResolve(true);
-    const t = setInterval(() => { if (document.getElementById('dbState')) { addLogout(); clearInterval(t); } }, 300);
+    const t = setInterval(() => { if (document.getElementById('dbState')) { addAuthButton(); clearInterval(t); } }, 300);
   }
 
   /* ---------- файлы данных (data.json, houses.json, journal.json) ---------- */
@@ -157,7 +164,13 @@
     return e;
   }
 
+  function needLogin() {
+    showLogin('Войдите, чтобы сохранять изменения');
+    const e = new Error('Нужен вход'); e.code = 'invalid_argument'; return e;
+  }
+
   async function put(path, data) {
+    if (!session) throw needLogin();
     const [col, id] = split(path);
     const { error } = await sb.from('docs').upsert({ path, col, id, data, updated_by: session.user.id, updated_at: new Date().toISOString() });
     if (error) throw dbErr(error);
@@ -170,12 +183,14 @@
       id,
       set: data => put(path, JSON.parse(JSON.stringify(data))),
       update: async patch => {
+        if (!session) throw needLogin();
         const { data, error } = await sb.from('docs').select('data').eq('path', path).maybeSingle();
         if (error) throw dbErr(error);
         if (!data) { const e = new Error('Документ не найден'); e.code = 'not_found'; throw e; }
         return put(path, Object.assign({}, data.data, JSON.parse(JSON.stringify(patch))));
       },
       delete: async () => {
+        if (!session) throw needLogin();
         const { error } = await sb.from('docs').delete().eq('path', path);
         if (error) throw dbErr(error);
         if (cache[col]) { cache[col].delete(id); emitCol(col); }
@@ -204,8 +219,8 @@
   const dbApi = { doc, collection };
 
   const userApi = {
-    id: async () => session.user.id,
-    can: async what => what === 'data.write' ? ['editor', 'admin'].includes(me && me.role) : true,
+    id: async () => session ? session.user.id : null,
+    can: async what => what === 'data.write' ? !!session && ['editor', 'admin'].includes(me && me.role) : true,
     profiles: async ids => {
       const out = {};
       if (!ids || !ids.length) return out;

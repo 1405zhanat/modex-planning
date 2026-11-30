@@ -11,7 +11,7 @@
 - `config.js` — адрес проекта Supabase и открытый ключ (anon).
 - `setup.sql` — создание таблиц и прав в Supabase (SQL Editor → Run). Только структура, без данных.
 
-Производственные данные в репозиторий не загружаются: файлы `data.json`, `houses.json`, `journal.json` лежат в закрытом хранилище Supabase (Storage → bucket `files`), записи — в таблице `docs`.
+Просмотр сайта открыт без входа; вход нужен только для ввода данных (роли editor и admin). Файлы `data.json`, `houses.json`, `journal.json` лежат в хранилище Supabase (Storage → bucket `files`), записи — в таблице `docs`.
 
 Роли пользователей (таблица `app_users`): `viewer` — только просмотр (по умолчанию для новых), `editor` — ввод данных, `admin`.
 Новых сотрудников добавляют в Supabase: Authentication → Users → Add user.

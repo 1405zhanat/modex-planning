@@ -44,13 +44,13 @@ create table if not exists public.docs (
 create index if not exists docs_col on public.docs(col);
 alter table public.docs replica identity full;
 
--- 3. Права: читать могут все вошедшие, менять — editor и admin
+-- 3. Права: читать могут все (сайт открыт для просмотра без входа), менять — editor и admin
 alter table public.app_users enable row level security;
 alter table public.docs enable row level security;
 drop policy if exists users_read on public.app_users;
-create policy users_read on public.app_users for select to authenticated using (true);
+create policy users_read on public.app_users for select to anon, authenticated using (true);
 drop policy if exists docs_read on public.docs;
-create policy docs_read on public.docs for select to authenticated using (true);
+create policy docs_read on public.docs for select to anon, authenticated using (true);
 drop policy if exists docs_ins on public.docs;
 create policy docs_ins on public.docs for insert to authenticated with check (public.can_write());
 drop policy if exists docs_upd on public.docs;
@@ -63,13 +63,15 @@ do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
 
--- 5. Хранилище файлов данных (data.json, houses.json, journal.json) — закрытое
+-- 5. Хранилище файлов данных (data.json, houses.json, journal.json) — читать могут все, загружать — через панель Supabase
 insert into storage.buckets(id, name, public) values ('files','files',false) on conflict (id) do nothing;
 drop policy if exists files_read on storage.objects;
-create policy files_read on storage.objects for select to authenticated using (bucket_id = 'files');
+create policy files_read on storage.objects for select to anon, authenticated using (bucket_id = 'files');
 
 -- 6. Доступ к таблицам через API (на случай, если при создании проекта не отмечено «предоставлять доступ к новым таблицам»)
-grant usage on schema public to authenticated;
+grant usage on schema public to anon, authenticated;
+grant select on public.docs to anon;
+grant select (id, name) on public.app_users to anon;
 grant select on public.app_users to authenticated;
 grant select, insert, update, delete on public.docs to authenticated;
 grant execute on function public.can_write() to authenticated;
