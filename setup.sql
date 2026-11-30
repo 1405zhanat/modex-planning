@@ -66,3 +66,9 @@ exception when duplicate_object then null; end $$;
 insert into storage.buckets(id, name, public) values ('files','files',false) on conflict (id) do nothing;
 drop policy if exists files_read on storage.objects;
 create policy files_read on storage.objects for select to authenticated using (bucket_id = 'files');
+
+-- 6. Доступ к таблицам через API (на случай, если при создании проекта не отмечено «предоставлять доступ к новым таблицам»)
+grant usage on schema public to authenticated;
+grant select on public.app_users to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant execute on function public.can_write() to authenticated;
