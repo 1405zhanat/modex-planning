@@ -2,16 +2,17 @@
 -- Запуск: Supabase → SQL Editor → New query → вставить весь текст → Run.
 -- Скрипт можно запускать повторно: он ничего не удаляет.
 
--- 1. Пользователи сайта и их роли: viewer (только просмотр), editor (ввод данных), admin
+-- 1. Пользователи сайта и их роли: viewer (только просмотр, по умолчанию), editor (ввод данных), admin
 create table if not exists public.app_users (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   name text,
-  role text not null default 'editor' check (role in ('viewer','editor','admin')),
+  role text not null default 'viewer' check (role in ('viewer','editor','admin')),
   created_at timestamptz default now()
 );
 
--- новый пользователь из Authentication → Users сразу получает запись с ролью editor
+-- новый пользователь из Authentication → Users получает запись с ролью viewer (только просмотр);
+-- права на ввод выдаются вручную: update public.app_users set role = 'editor' where email = '...';
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin

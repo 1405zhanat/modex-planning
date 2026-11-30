@@ -13,5 +13,5 @@
 
 Производственные данные в репозиторий не загружаются: файлы `data.json`, `houses.json`, `journal.json` лежат в закрытом хранилище Supabase (Storage → bucket `files`), записи — в таблице `docs`.
 
-Роли пользователей (таблица `app_users`): `viewer` — только просмотр, `editor` — ввод данных, `admin`.
+Роли пользователей (таблица `app_users`): `viewer` — только просмотр (по умолчанию для новых), `editor` — ввод данных, `admin`.
 Новых сотрудников добавляют в Supabase: Authentication → Users → Add user.
