@@ -1,0 +1,1391 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ОБД Модекс · Планирование</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: fixed left rail of sections (top tab strip on phones), working area with summary-first panels. Cool blue-biased neutrals, navy rail, one corporate-blue accent, amber/red for deviations. */
+:root{
+  --bg:#edf2f9; --panel:#ffffff; --panel2:#f4f7fc; --line:#d6e0ee; --line2:#e6edf6;
+  --fg:#0f1f36; --fg2:#43566f; --fg3:#7488a3;
+  --accent:#1f5fd6; --accent-soft:#e1ebfb; --accent-fg:#ffffff;
+  --good:#1f8a4c; --good-soft:#e1f3e8; --warn:#b66a00; --warn-soft:#fbeed8; --bad:#c23b2f; --bad-soft:#f9e3e0;
+  --c-ob:#1747a6; --c-sob:#13907f; --c-pmk:#8a5bd0; --c-sb:#d08a1c; --c-kol:#c4506e;
+  --rail:#0d2a57; --rail-fg:#c5d5ee; --rail-active:#173a72;
+  --f-head:"Manrope","IBM Plex Sans",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1424; --panel:#111d31; --panel2:#15233a; --line:#24375a; --line2:#1b2b47;
+  --fg:#e3ebf7; --fg2:#a3b5cf; --fg3:#6f84a3;
+  --accent:#5d9bff; --accent-soft:#16294a; --accent-fg:#08111f;
+  --good:#4cc283; --good-soft:#163526; --warn:#e8a03a; --warn-soft:#3a2c14; --bad:#ef6f62; --bad-soft:#3d1e1b;
+  --c-ob:#7aa8ff; --c-sob:#3cc4b0; --c-pmk:#b58cf0; --c-sb:#e7aa4a; --c-kol:#e57f99;
+  --rail:#071022; --rail-fg:#a9bcd8; --rail-active:#12264a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1424; --panel:#111d31; --panel2:#15233a; --line:#24375a; --line2:#1b2b47;
+  --fg:#e3ebf7; --fg2:#a3b5cf; --fg3:#6f84a3;
+  --accent:#5d9bff; --accent-soft:#16294a; --accent-fg:#08111f;
+  --good:#4cc283; --good-soft:#163526; --warn:#e8a03a; --warn-soft:#3a2c14; --bad:#ef6f62; --bad-soft:#3d1e1b;
+  --c-ob:#7aa8ff; --c-sob:#3cc4b0; --c-pmk:#b58cf0; --c-sb:#e7aa4a; --c-kol:#e57f99;
+  --rail:#071022; --rail-fg:#a9bcd8; --rail-active:#12264a; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--rail);color:var(--rail-fg);padding-block:20px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand-mark{width:34px;height:34px;border-radius:6px;background:var(--accent);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:6px}
+.brand-mark i{background:rgba(255,255,255,.85);border-radius:1px}
+.brand-mark i:nth-child(5){background:transparent}
+.brand b{font-family:var(--f-head);font-weight:800;font-size:15px;color:#fff;display:block;letter-spacing:.01em}
+.brand small{font-size:11px;color:var(--rail-fg);opacity:.8}
+nav.tabs{display:flex;flex-direction:column;gap:2px}
+nav.tabs a{color:var(--rail-fg);text-decoration:none;padding:8px 10px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+nav.tabs a:hover{background:var(--rail-active);color:#fff}
+nav.tabs a.on{background:var(--rail-active);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+nav.tabs a .k{font-family:var(--f-mono);font-size:11px;opacity:.6}
+.rail-foot{margin-top:auto;font-size:12px;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.rail-foot .st{display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--fg3);display:inline-block;flex:none}
+.dot.ok{background:var(--good)} .dot.wait{background:var(--warn)} .dot.off{background:var(--bad)}
+main{padding-block:22px 48px;padding-left:max(16px,24px);padding-right:max(16px,env(safe-area-inset-right,0px),24px);min-width:0;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.head h1{font-family:var(--f-head);font-size:24px;font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.head p{margin:2px 0 0;color:var(--fg2)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h2{font-family:var(--f-head);font-size:15px;font-weight:700;margin:0 0 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.panel h2 small{font-family:var(--f-body);font-weight:400;color:var(--fg3);font-size:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi .lbl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.kpi .sw{width:10px;height:10px;border-radius:2px}
+.kpi .v{font-family:var(--f-head);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .v small{font-size:13px;color:var(--fg3);font-weight:600}
+.kpi .sub{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.bar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;position:relative}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.n{background:var(--panel2);color:var(--fg2);border:1px solid var(--line)}
+.tw{overflow-x:auto;border:1px solid var(--line2);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg2);font-weight:600;background:var(--panel2);position:sticky;top:0}
+td:first-child,th:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tr.sum td{font-weight:700;background:var(--panel2)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
+td.cur,th.cur{background:var(--accent-soft)}
+.neg{color:var(--bad)} .pos{color:var(--good)} .muted{color:var(--fg3)}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+button.ghost{border-color:transparent;background:transparent;color:var(--fg2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+input[type=number]{width:90px;text-align:right;font-variant-numeric:tabular-nums}
+label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2);font-weight:600}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 10px;background:var(--panel);color:var(--fg2)}
+.seg button.on{background:var(--accent);color:var(--accent-fg)}
+.chart{position:relative;height:280px} .chart.sm{height:200px} .chart.lg{height:340px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--fg2)}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.note{font-size:12px;color:var(--fg3)}
+.empty{padding:22px;text-align:center;color:var(--fg2);border:1px dashed var(--line);border-radius:6px}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:6px;font-weight:600;z-index:50;max-width:min(420px,calc(100vw - 32px))}
+.drawer-bg{position:fixed;inset:0;background:rgba(10,15,20,.45);z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--bg);z-index:31;overflow:auto;padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;border-left:1px solid var(--line)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+.dl dt{color:var(--fg2)} .dl dd{margin:0;font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.heat .dh{font-size:11px;color:var(--fg3);text-align:center;font-weight:600}
+.heat .c{aspect-ratio:1.25;max-width:100%;border-radius:5px;border:1px solid var(--line2);background:var(--panel2);padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font-variant-numeric:tabular-nums;min-width:0;text-align:left;font-weight:400}
+.heat .c .n{font-size:11px;color:var(--fg3)} .heat .c .q{font-family:var(--f-head);font-weight:700;font-size:15px}
+.heat .c.hol{background:repeating-linear-gradient(135deg,var(--panel2),var(--panel2) 4px,var(--line2) 4px,var(--line2) 6px)}
+.heat .c.sel{outline:2px solid var(--accent)}
+.heat .c.man{box-shadow:inset 0 -3px 0 var(--warn)}
+.heat .c.x{visibility:hidden}
+.entry td input{width:76px}
+.gantt{position:relative;min-width:900px}
+.gantt .row{display:grid;grid-template-columns:200px 1fr;align-items:center;border-bottom:1px solid var(--line2);min-height:38px}
+.gantt .nm{font-size:13px;padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gantt .nm small{display:block;color:var(--fg3);font-size:11px}
+.gantt .tl{position:relative;height:38px}
+.gantt .b{position:absolute;height:11px;border-radius:3px}
+.gantt .b.p{top:7px;background:var(--c-ob)} .gantt .b.m{top:21px;background:var(--c-sob);opacity:.85}
+.gantt .mh{display:grid;grid-template-columns:200px 1fr;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+.gantt .ms{position:relative;height:30px}
+.gantt .ms span{position:absolute;top:0;font-size:11px;color:var(--fg2);border-left:1px solid var(--line2);padding-left:4px;height:30px;line-height:30px;white-space:nowrap}
+.gantt .grid-l{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);pointer-events:none}
+.gantt .today{position:absolute;top:0;bottom:0;border-left:2px solid var(--bad);pointer-events:none;z-index:1}
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line2);border-radius:6px;background:var(--panel)}
+.task.done{opacity:.6} .task.done .tx{text-decoration:line-through}
+.task .meta{font-size:12px;color:var(--fg3);display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
+.prio{width:8px;align-self:stretch;border-radius:4px;background:var(--line)}
+.prio.h{background:var(--bad)} .prio.m{background:var(--warn)} .prio.l{background:var(--good)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--panel2);border:1px solid var(--line2);color:var(--fg2);font-weight:600}
+.banner{border:1px solid var(--warn);background:var(--warn-soft);color:var(--fg);padding:10px 14px;border-radius:6px;font-size:13px}
+/* ---- движение кранов ---- */
+:root{--k0:#2563eb;--k1:#059669;--k2:#d97706;--k3:#7c3aed;--k4:#db2777;--k5:#0891b2;--k6:#65a30d;--k7:#9a3412;--idle:#f3d9d6;--idle-fg:#a1352b;--wk:#eef2f8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--k0:#6ea0ff;--k1:#34d399;--k2:#fbbf24;--k3:#a78bfa;--k4:#f472b6;--k5:#22d3ee;--k6:#a3e635;--k7:#fb923c;--idle:#40211f;--idle-fg:#f19a90;--wk:#15223a}}
+:root[data-theme="dark"]{--k0:#6ea0ff;--k1:#34d399;--k2:#fbbf24;--k3:#a78bfa;--k4:#f472b6;--k5:#22d3ee;--k6:#a3e635;--k7:#fb923c;--idle:#40211f;--idle-fg:#f19a90;--wk:#15223a}
+.kb-wrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:6px;background:var(--panel);position:relative;touch-action:pan-x pan-y}
+.kb{position:relative;font-size:12px;--kbl:270px}
+.kb-r{display:flex;min-height:30px;border-bottom:1px solid var(--line2)}
+.kb-l{position:sticky;left:0;z-index:4;width:var(--kbl);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+.kb-l b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-l small{color:var(--fg3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-t{position:relative;flex:none}
+.kb-head{position:sticky;top:0;z-index:6;background:var(--panel)}
+.kb-head .kb-l{background:var(--panel2);font-weight:600;color:var(--fg2);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.kb-head .kb-r{background:var(--panel2)}
+.kb-mo{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding:0 4px;display:flex;align-items:center;font-weight:600;color:var(--fg2);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.kb-mo.sum{font-weight:600;color:var(--fg);justify-content:flex-end;padding-right:6px;font-size:12px}
+.kb-mo.over{background:var(--bad-soft);color:var(--bad)}
+.kb-mo.near{background:var(--warn-soft);color:var(--warn)}
+.kb-dn{position:absolute;top:0;bottom:0;font-size:10px;color:var(--fg3);text-align:center;line-height:22px}
+.kb-dn.sun{color:var(--bad)}
+.kb-sec{background:var(--panel2);font-weight:700;color:var(--fg2);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.kb-sec .kb-l{background:var(--panel2)}
+.kb-ov{position:absolute;top:0;bottom:0;left:var(--kbl);pointer-events:none;z-index:1}
+.kb-ov i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2)}
+.kb-ov i.m{border-left:1px solid var(--line)}
+.kb-ov i.today{border-left:2px solid var(--bad);z-index:3}
+.kb-ov i.sun{border:0;background:var(--wk)}
+.kb-b{position:absolute;top:6px;height:18px;border-radius:3px;z-index:2;display:flex;align-items:center;padding:0 5px;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+.kb-b.asm,.kb-b.dis{background:repeating-linear-gradient(135deg,var(--kc) 0 3px,transparent 3px 6px);border:1px solid var(--kc);color:var(--fg2);padding:0;opacity:.95}
+.kb-b.mon{background:var(--kc)}
+.kb-b.mon.drag,.kb-b.asm.drag{cursor:grab;touch-action:none}
+.kb-b.conf{outline:2px solid var(--bad);outline-offset:1px}
+.kb-b .rh{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize;background:rgba(255,255,255,.35)}
+.kb-b.idle{background:repeating-linear-gradient(135deg,var(--idle) 0 4px,transparent 4px 8px);border:1px dashed var(--idle-fg);color:var(--idle-fg);cursor:pointer;font-weight:600}
+.kb-b.sel{box-shadow:0 0 0 2px var(--fg)}
+.kb-r.job .kb-l{padding-left:22px}
+.kb-r.job:hover .kb-l,.kb-r.proj:hover .kb-l{background:var(--accent-soft)}
+.kb-r.proj{background:var(--panel)}
+.kb-r.proj .kb-l{flex-direction:row;align-items:center;gap:8px;cursor:pointer}
+.kb-r.proj .kb-l > div{min-width:0;display:flex;flex-direction:column}
+.kb-pic{flex:none;border:1px solid var(--line2);border-radius:4px;background:var(--panel2)}
+.kb-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid var(--line);background:var(--panel)}
+.kb-chip i{width:9px;height:9px;border-radius:2px;background:var(--kc)}
+.kb-grid{display:grid;gap:2px;user-select:none;touch-action:none}
+.kb-grid button{width:30px;height:30px;padding:0;border-radius:3px;border:1px solid var(--line2);background:var(--panel2);font-size:10px;font-weight:700;color:var(--fg);justify-content:center}
+.kb-grid button.s{background:var(--kc,var(--line));color:#fff;border-color:transparent}
+.kb-grid button.c{background:var(--panel);border:2px solid var(--kc);border-radius:50%;color:var(--fg)}
+.kb-mx td.idle{background:var(--idle);color:var(--idle-fg);font-weight:600}
+.kb-mx td.full{color:var(--fg2)}
+.f .seg{align-self:flex-start}
+.kb-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--fg2);align-items:center}
+.kb-legend span{display:inline-flex;gap:5px;align-items:center}
+.kb-legend i{width:16px;height:10px;border-radius:2px;display:inline-block}
+@media (max-width:820px){.kb{--kbl:150px}.kb-r.proj .kb-pic{display:none}.kb-r.job .kb-l{padding-left:10px}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}.g-main{grid-template-columns:1fr}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;z-index:20;flex-direction:row;align-items:center;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:12px;overflow-x:auto}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--rail)}
+  .brand small,.brand b,.rail-foot{display:none}
+  .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .brand-mark{width:28px;height:28px;padding:5px}
+  nav.tabs{flex-direction:row} nav.tabs a{white-space:nowrap} nav.tabs a .k{display:none}
+  main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .g2,.g3{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* houses */
+:root{--h0:#d3dbe7;--h1:#3f7be0;--h2:#22a05a;--hc:16px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--h0:#2a3a58;--h1:#5d9bff;--h2:#3fc07a}}
+:root[data-theme="dark"]{--h0:#2a3a58;--h1:#5d9bff;--h2:#3fc07a}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hchk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--fg2);cursor:pointer}
+.hup summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.hup summary::-webkit-details-marker{display:none}
+.hup summary b::before{content:'▸ ';color:var(--fg3)} .hup[open] summary b::before{content:'▾ '}
+.hsrcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.hsrc{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;min-width:0}
+.hsrc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.hcard{display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;color:var(--fg)}
+.hcard:hover{border-color:var(--accent)} .hcard.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.hcard .hn{font-family:var(--f-head);font-weight:700;font-size:14px}
+.hcard .hnums{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums} .hcard em{color:var(--bad);font-style:normal;font-weight:600}
+.hbar{height:6px;border-radius:3px;background:var(--h0);display:flex;overflow:hidden}
+.hbar i{display:block;height:100%} .hbar .g{background:var(--h2)} .hbar .b{background:var(--h1)}
+.hleg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;color:var(--fg2);margin-bottom:12px}
+.hleg span{display:inline-flex;gap:6px;align-items:center}
+.house{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 10px;align-items:flex-end}
+.hsec{flex:none;display:flex;flex-direction:column;align-items:stretch}
+.hsech{font-family:var(--f-head);font-weight:700;font-size:13px;text-align:center;margin-bottom:4px}
+.hsech small{font-family:var(--f-mono);font-weight:500;color:var(--fg3);font-size:11px}
+.hroof{height:18px;margin:0 42px 0 26px;background:var(--line);clip-path:polygon(0 100%,50% 0,100% 100%)}
+.hbody{display:flex;flex-direction:column;gap:2px}
+.hfl{display:grid;grid-template-columns:22px auto 38px;gap:4px;align-items:center}
+.hfl .hl{font-family:var(--f-mono);font-size:10.5px;color:var(--fg3);text-align:right}
+.hfl .hr{font-family:var(--f-mono);font-size:10px;color:var(--fg3);white-space:nowrap} .hfl .hr.ok{color:var(--good)}
+.hrow{display:grid;gap:2px;padding:2px;background:var(--panel2);border-left:2px solid var(--line);border-right:2px solid var(--line)}
+.hfl.k .hrow{border-top:2px dashed var(--line);margin-top:3px;background:transparent;border-left-color:transparent;border-right-color:transparent}
+.hfl.hpos .hrow{background:transparent;border-color:transparent;border-top:2px solid var(--line)} .hpos b{font-family:var(--f-mono);font-size:9px;color:var(--fg3);text-align:center;font-weight:500}
+.hb{display:block;width:var(--hc);height:var(--hc);border-radius:2px;position:relative;cursor:pointer;flex:none}
+.hb.s0{background:var(--h0)} .hb.s1{background:var(--h1)} .hb.s2{background:var(--h2)}
+.hb.e{background:transparent;cursor:default}
+.hb.vy::after{content:'';position:absolute;inset:4px;border-radius:50%;background:rgba(255,255,255,.9)}
+.hb.w{box-shadow:0 0 0 2px var(--bad);z-index:1}
+.hb.dim{opacity:.16} .house .hb:not(.e):hover{outline:2px solid var(--fg);outline-offset:1px;z-index:2}
+.hb.ping{animation:hping .4s 4 alternate} @keyframes hping{to{transform:scale(1.6)}}
+.hleg .hb{cursor:default}
+.hinfo{margin-top:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);font-size:13px}
+.hinfo-g{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;color:var(--fg2)}
+tr[data-hc]{cursor:pointer}
+@media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.hsrcs{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.hsrcs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><b>ОБД Модекс</b><small>Отдел планирования производства</small></div></div>
+    <nav class="tabs" id="nav">
+      <a href="#svodka" data-v="svodka">Сводка <span class="k">1</span></a>
+      <a href="#gpp" data-v="gpp">ГПП <span class="k">2</span></a>
+      <a href="#vypusk" data-v="vypusk">Суточный выпуск <span class="k">3</span></a>
+      <a href="#proekty" data-v="proekty">Проекты <span class="k">4</span></a>
+      <a href="#spravochnik" data-v="spravochnik">Справочник проектов <span class="k">5</span></a>
+      <a href="#krany" data-v="krany">Движение кранов <span class="k">6</span></a>
+      <a href="#grafik" data-v="grafik">График и загрузка <span class="k">7</span></a>
+      <a href="#otgruzka" data-v="otgruzka">Отгрузка и монтаж <span class="k">8</span></a>
+      <a href="#zhurnal" data-v="zhurnal">Журнал блоков <span class="k">9</span></a>
+      <a href="#zadachi" data-v="zadachi">Задачи <span class="k">0</span></a>
+      <a href="#doma" data-v="doma">Домики</a>
+      <a href="#import" data-v="import">Импорт Excel</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="st"><span class="dot wait" id="dbDot"></span><span id="dbState">Подключение к базе…</span></div>
+      <div id="asOfLbl">Данные на —</div>
+    </div>
+  </aside>
+  <main id="main"><div class="empty">Загрузка данных завода…</div></main>
+</div>
+<div id="drawerRoot"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+"use strict";
+const TYPES=['ОБ','СОБ','ПМК','СБ','Колпак'];
+const TYPE_NAME={'ОБ':'Объёмные блоки','СОБ':'Спец. ОБ','ПМК':'Сборка ПМК','СБ':'Сборные блоки','Колпак':'Колпаки ТК'};
+const TVAR={'ОБ':'--c-ob','СОБ':'--c-sob','ПМК':'--c-pmk','СБ':'--c-sb','Колпак':'--c-kol'};
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MSH=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const SPECIAL=new Set(['брак','лишний','эксп','—']);
+const S={base:null,journal:null,facts:{},imports:{},settings:{},ship:{},mount:{},tasks:[],ref:{},refLoaded:false,kbo:{jobs:{},cranes:{},projects:{},settings:null},db:null,user:null,uid:null,canWrite:true,view:'svodka',month:null,selDay:null,charts:[],profiles:{},dl:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(a,b)=>b?a/b*100:0;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dru=s=>s?esc(String(s).slice(8,10)+'.'+String(s).slice(5,7)+'.'+String(s).slice(0,4)):'—';
+const mLabel=k=>MONTHS[+k.slice(5,7)-1]+' '+k.slice(0,4);
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+function lsGet(k,d){try{const v=localStorage.getItem('obd.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem('obd.'+k,JSON.stringify(v))}catch(e){}}
+
+/* ---------- data merge ---------- */
+function dayData(date){
+  if(S.facts[date]) return {src:'manual',by:S.facts[date].by,at:S.facts[date].at,note:S.facts[date].note||'',rows:S.facts[date].rows||{}};
+  const mk=date.slice(0,7);
+  if(S.imports[mk]) return {src:'import',rows:(S.imports[mk].days||{})[date]||{}};
+  return {src:'base',rows:S.base.daily[date]||{}};
+}
+function allDates(){
+  const set=new Set(Object.keys(S.base.daily));
+  Object.values(S.imports).forEach(m=>Object.keys(m.days||{}).forEach(d=>set.add(d)));
+  Object.keys(S.facts).forEach(d=>set.add(d));
+  // import replaces whole month: drop base dates in imported months that import lacks
+  return [...set].filter(d=>{const mk=d.slice(0,7);if(S.facts[d])return true;if(S.imports[mk])return d in (S.imports[mk].days||{});return true}).sort();
+}
+function dayTotals(date,opt={}){
+  const r=dayData(date).rows,t={ОБ:0,СОБ:0,ПМК:0,СБ:0,Колпак:0};
+  for(const p in r){ if(opt.project&&p!==opt.project)continue; if(opt.noSpecial&&SPECIAL.has(p))continue; for(const k in r[p]) if(k in t) t[k]+=+r[p][k]||0 }
+  return t;
+}
+function lastDataDate(){const ds=allDates().filter(d=>{const t=dayTotals(d);return TYPES.some(k=>t[k]>0)});return ds[ds.length-1]||S.base.asOf}
+function monthFact(mk,opt){const t={ОБ:0,СОБ:0,ПМК:0,СБ:0,Колпак:0};allDates().forEach(d=>{if(d.startsWith(mk)){const x=dayTotals(d,opt);TYPES.forEach(k=>t[k]+=x[k])}});return t}
+function scenario(){const sc=S.base.scenarios;let i=S.settings.scenario;if(i==null||!sc[i])i=lsGet('scenario',5);return sc[i]||sc[0]}
+function scenarioIdx(){return S.base.scenarios.indexOf(scenario())}
+function planFor(mk){
+  const sc=scenario(),i=sc.months.indexOf(mk),o=(S.settings.planOverrides||{})[mk]||{};
+  const p={},base={};TYPES.forEach(t=>{base[t]=i>=0?(sc.plan[t][i]||0):0;p[t]=o[t]!=null&&o[t]!==''?+o[t]:base[t]});
+  const wd=o.workdays!=null&&o.workdays!==''?+o.workdays:(i>=0?sc.workdays[i]:0);
+  return {plan:p,base,workdays:wd,regime:(sc.regime&&i>=0?sc.regime[i]:'')||(mk>='2026-11'&&/5\/2/.test(sc.name)?'5/2':'6/1'),overridden:Object.keys(o).length>0};
+}
+const holSet=()=>new Set(S.base.holidays.map(h=>h[0]));
+function isWorkday(ds,regime){const d=pd(ds),w=d.getDay();if(holSet().has(ds))return false;if(w===0)return false;if(regime==='5/2'&&w===6)return false;return true}
+function workdaysElapsed(mk,upto){const pl=planFor(mk);let n=0,c=0;const d=pd(mk+'-01');while(ymd(d).startsWith(mk)&&ymd(d)<=upto){const ds=ymd(d),t=dayTotals(ds);if(TYPES.some(k=>t[k]>0))n++;if(isWorkday(ds,pl.regime))c++;d.setDate(d.getDate()+1)}return Math.min(n||c,pl.workdays||n||c)}
+function projectsList(){return [...new Set([...S.base.projects.map(p=>p.name),...S.base.schedule.items.map(s=>s.project),...Object.values(S.ref).map(r=>r.name).filter(Boolean)])]}
+function activeProjects(){
+  // projects with output in last 45 days or planned
+  const ld=lastDataDate(),from=ymd(new Date(pd(ld).getTime()-45*864e5)),set=new Set();
+  allDates().forEach(d=>{if(d>=from){Object.keys(dayData(d).rows).forEach(p=>{if(!SPECIAL.has(p))set.add(p)})}});
+  S.base.schedule.items.forEach(s=>{if(s.prodStart&&s.prodStart<='2027-01-31')set.add(s.project)});
+  return [...set].sort();
+}
+
+/* ---------- charts ---------- */
+function killCharts(){S.charts.forEach(c=>c.destroy());S.charts=[]}
+function mkChart(el,cfg){if(!window.Chart||!el)return null;const fg=css('--fg2'),grid=css('--line2');
+  Chart.defaults.font.family=css('--f-body');Chart.defaults.color=fg;
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+fmt(c.parsed.y??c.parsed.x,0)}}},
+    scales:{x:{grid:{display:false},ticks:{color:fg}},y:{grid:{color:grid},ticks:{color:fg},beginAtZero:true}}},cfg.options||{});
+  const c=new Chart(el,cfg);S.charts.push(c);return c}
+const tc=t=>css(TVAR[t]);
+
+/* ---------- views ---------- */
+const V={};
+function header(title,sub,tools=''){return `<div class="head"><div><h1>${esc(title)}</h1><p>${sub}</p></div><div class="toolbar">${tools}</div></div>`}
+function monthSelect(id,val,months){return `<select id="${id}" aria-label="Месяц">${months.map(m=>`<option value="${m}" ${m===val?'selected':''}>${mLabel(m)}</option>`).join('')}</select>`}
+function scenSelect(){return `<select id="scSel" aria-label="Сценарий плана">${S.base.scenarios.map((s,i)=>`<option value="${i}" ${i===scenarioIdx()?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`}
+function bindScen(){const e=$('#scSel');if(e)e.onchange=async()=>{const i=+e.value;lsSet('scenario',i);S.settings.scenario=i;await saveSettings({scenario:i});render()}}
+function statusPill(p){const c=p>=100?'good':p>=92?'warn':'bad';return `<span class="pill ${c}">${fmt(p,0)}%</span>`}
+
+V.svodka=function(){
+  const ld=lastDataDate(),mk=S.month||ld.slice(0,7),pl=planFor(mk),fact=monthFact(mk,{});
+  const el=workdaysElapsed(mk,mk===ld.slice(0,7)?ld:mk+'-31'),wd=pl.workdays||1,share=Math.min(1,el/wd);
+  const months=[...new Set(scenario().months.concat(allDates().map(d=>d.slice(0,7))))].sort();
+  let kp='';
+  TYPES.forEach(t=>{const p=pl.plan[t],ptd=p*share,f=fact[t],dev=f-ptd,rate=el?f/el:0,fc=f+rate*Math.max(0,wd-el);
+    kp+=`<div class="kpi"><div class="lbl"><span class="sw" style="background:var(${TVAR[t]})"></span>${t}</div>
+      <div class="v">${fmt(f)} <small>/ ${fmt(p)}</small></div>
+      <div class="bar" title="Факт от месячного плана; риска — план на сегодня"><i style="width:${Math.min(100,pct(f,p))}%;background:var(${TVAR[t]})"></i><b style="left:${Math.min(100,share*100)}%"></b></div>
+      <div class="sub"><span>План на сегодня ${fmt(ptd)}</span><span class="${dev<0?'neg':'pos'}">${dev>=0?'+':''}${fmt(dev)}</span></div>
+      <div class="sub"><span>Прогноз на месяц ${fmt(fc)}</span>${p?statusPill(pct(fc,p)):''}</div></div>`});
+  // last 14 days table
+  const ds=allDates().filter(d=>d<=ld).slice(-14);
+  // year cumulative
+  const yr=mk.slice(0,4),ym=months.filter(m=>m.startsWith(yr));
+  let yp=0,yf=0;ym.forEach(m=>{const p=planFor(m).plan,f=monthFact(m,{});TYPES.forEach(t=>{yp+=p[t];yf+=f[t]})});
+  const ap=activeProjects();
+  const pr=ap.map(p=>{let f=0;allDates().forEach(d=>{if(d.startsWith(mk)){const x=dayTotals(d,{project:p});TYPES.forEach(t=>f+=x[t])}});const pj=S.base.projects.find(x=>x.name===p)||{};const sc=S.base.schedule.items.find(x=>x.project===p)||{};return {p,f,pj,sc}}).filter(x=>x.f>0||x.sc.prodStart).sort((a,b)=>b.f-a.f).slice(0,10);
+  const totPlan=TYPES.reduce((s,t)=>s+pl.plan[t],0),totFact=TYPES.reduce((s,t)=>s+fact[t],0);
+  return header('Сводка производства',`${mLabel(mk)} · данные по ${dru(ld)} · рабочих дней прошло ${el} из ${wd} (${esc(pl.regime)})`,
+     monthSelect('mSel',mk,months)+scenSelect())+
+   `<div class="kpis">${kp}</div>
+   <div class="grid g-main">
+     <div class="panel"><h2>Выпуск по дням <small>${mLabel(mk)}, шт.</small></h2><div class="legend">${TYPES.map(t=>`<span><i style="background:var(${TVAR[t]})"></i>${t}</span>`).join('')}<span><i style="background:var(--fg)"></i>суточная норма ОБ</span></div><div class="chart"><canvas id="cDaily"></canvas></div></div>
+     <div class="panel"><h2>Итог месяца</h2>
+       <div class="stack">
+        <div class="dl"><dt>План всего</dt><dd><b>${fmt(totPlan)}</b> шт.</dd><dt>Факт</dt><dd><b>${fmt(totFact)}</b> шт. ${statusPill(pct(totFact,totPlan*share||1))} к плану на сегодня</dd>
+        <dt>Суточная норма ОБ</dt><dd>${fmt(pl.plan['ОБ']/wd,1)} блок/сут.</dd><dt>Средний факт ОБ</dt><dd>${fmt(el?fact['ОБ']/el:0,1)} блок/сут.</dd>
+        <dt>Нужно для плана ОБ</dt><dd>${wd>el?fmt(Math.max(0,pl.plan['ОБ']-fact['ОБ'])/(wd-el),1)+' блок/сут. на '+(wd-el)+' дн.':'месяц закрыт'}</dd></div>
+        <div><div class="sub" style="display:flex;justify-content:space-between;font-size:12px;color:var(--fg2)"><span>${yr}: факт ${fmt(yf)} из ${fmt(yp)} по плану года</span><b>${fmt(pct(yf,yp),1)}%</b></div><div class="bar"><i style="width:${Math.min(100,pct(yf,yp))}%"></i></div></div>
+        ${pl.overridden?'<div class="note">План месяца скорректирован вручную во вкладке ГПП.</div>':''}
+       </div></div>
+   </div>
+   <div class="grid g2">
+     <div class="panel"><h2>Последние смены <small>шт. за сутки</small></h2><div class="tw"><table><thead><tr><th>Дата</th>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th><th class="l">Источник</th></tr></thead><tbody>
+      ${ds.slice().reverse().map(d=>{const t=dayTotals(d),dd=dayData(d);const s=TYPES.reduce((a,k)=>a+t[k],0);return `<tr class="click" data-day="${d}"><td>${dru(d)} <span class="muted">${['вс','пн','вт','ср','чт','пт','сб'][pd(d).getDay()]}</span></td>${TYPES.map(k=>`<td>${t[k]||'<span class="muted">·</span>'}</td>`).join('')}<td><b>${s}</b></td><td class="l">${dd.src==='manual'?'<span class="pill warn">ручной ввод</span>':dd.src==='import'?'<span class="pill n">импорт</span>':'<span class="pill n">журнал</span>'}</td></tr>`}).join('')}
+     </tbody></table></div></div>
+     <div class="panel"><h2>Проекты в работе <small>${mLabel(mk)}</small></h2><div class="tw"><table><thead><tr><th>Проект</th><th>Выпуск за месяц</th><th>Всего по проекту</th><th>Готовность</th></tr></thead><tbody>
+      ${pr.map(x=>{const done=x.pj.fact||0,plan=x.pj.plan||x.sc.blocks||0;return `<tr class="click" data-proj="${esc(x.p)}"><td>${esc(x.p)}</td><td>${fmt(x.f)}</td><td>${fmt(plan)}</td><td><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><div class="bar" style="width:90px"><i style="width:${Math.min(100,pct(done,plan))}%"></i></div>${fmt(pct(done,plan),0)}%</div></td></tr>`}).join('')||'<tr><td colspan="4" class="muted">Нет выпуска в этом месяце</td></tr>'}
+     </tbody></table></div><div class="note" style="margin-top:8px">Готовность — по сводке «Проекты» на ${dru(S.base.asOf)}.</div></div>
+   </div>`;
+};
+V.svodka.after=function(){
+  const ld=lastDataDate(),mk=S.month||ld.slice(0,7),pl=planFor(mk);
+  $('#mSel').onchange=e=>{S.month=e.target.value;render()};bindScen();
+  const days=[];const d=pd(mk+'-01');while(ymd(d).startsWith(mk)){days.push(ymd(d));d.setDate(d.getDate()+1)}
+  const norm=pl.plan['ОБ']/(pl.workdays||1);
+  mkChart($('#cDaily'),{type:'bar',data:{labels:days.map(x=>+x.slice(8)),datasets:[...TYPES.map(t=>({label:t,data:days.map(x=>dayTotals(x)[t]),backgroundColor:tc(t),stack:'s',borderRadius:2})),
+    {type:'line',label:'Норма ОБ',data:days.map(x=>isWorkday(x,pl.regime)?norm:null),borderColor:css('--fg'),borderDash:[4,3],pointRadius:0,borderWidth:1.5,spanGaps:false}]},
+    options:{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:css('--line2')}}}}});
+  document.querySelectorAll('[data-day]').forEach(r=>r.onclick=()=>{S.selDay=r.dataset.day;S.month=r.dataset.day.slice(0,7);location.hash='vypusk'});
+  document.querySelectorAll('[data-proj]').forEach(r=>r.onclick=()=>openProject(r.dataset.proj));
+};
+
+V.gpp=function(){
+  const sc=scenario(),months=sc.months,ld=lastDataDate();
+  const canEdit=S.canWrite&&S.db;
+  let rows='';
+  const tot={plan:0,fact:0};
+  TYPES.forEach(t=>{
+    let rp=`<tr><td><b>${t}</b> <span class="muted">план</span></td>`,rf=`<tr><td class="muted">${t} факт</td>`,rd=`<tr><td class="muted">${t} откл.</td>`;let sp=0,sf=0;
+    months.forEach(m=>{const pl=planFor(m),f=monthFact(m,{})[t],p=pl.plan[t],cur=m===ld.slice(0,7);sp+=p;const has=m<=ld.slice(0,7);if(has)sf+=f;
+      const ov=(S.settings.planOverrides||{})[m]||{};
+      rp+=`<td class="${cur?'cur':''}">${canEdit?`<input type="number" step="1" data-ov="${m}|${t}" value="${Math.round(p)}" aria-label="План ${t} ${mLabel(m)}" style="width:72px;${ov[t]!=null&&ov[t]!==''?'border-color:var(--warn)':''}">`:fmt(p)}</td>`;
+      rf+=`<td class="${cur?'cur':''}">${has?fmt(f):'<span class="muted">·</span>'}</td>`;
+      const el=cur?workdaysElapsed(m,ld)/(pl.workdays||1):1;const dv=f-p*Math.min(1,el);
+      rd+=`<td class="${cur?'cur':''} ${dv<0?'neg':'pos'}">${has?(dv>=0?'+':'')+fmt(dv):''}</td>`});
+    tot.plan+=sp;tot.fact+=sf;
+    rows+=rp+`<td><b>${fmt(sp)}</b></td></tr>`+rf+`<td><b>${fmt(sf)}</b></td></tr>`+rd+`<td class="${sf-sp<0?'neg':'pos'}">${fmt(sf-sp)}</td></tr>`});
+  const wdRow=`<tr><td class="muted">Рабочие дни</td>${months.map(m=>{const pl=planFor(m);return `<td class="${m===ld.slice(0,7)?'cur':''}">${canEdit?`<input type="number" data-ov="${m}|workdays" value="${pl.workdays}" style="width:56px" aria-label="Рабочие дни ${mLabel(m)}">`:pl.workdays}<div class="note">${esc(pl.regime)}</div></td>`}).join('')}<td>${months.reduce((s,m)=>s+planFor(m).workdays,0)}</td></tr>`;
+  const r=S.base.remain2026;
+  return header('Годовой план производства',`Сценарий: ${esc(sc.name)} · план по типам блоков, факт из журналов выпуска`,scenSelect()+(canEdit?'<button id="ovReset" class="ghost">Сбросить ручные правки</button>':''))+
+  `<div class="grid g3">${['ОБ','СОБ','Колпак'].map(t=>{let p=0,f=0;months.filter(m=>m.startsWith('2026')).forEach(m=>{p+=planFor(m).plan[t];if(m<=ld.slice(0,7))f+=monthFact(m,{})[t]});return `<div class="kpi"><div class="lbl"><span class="sw" style="background:var(${TVAR[t]})"></span>${TYPE_NAME[t]} · 2026</div><div class="v">${fmt(f)} <small>/ ${fmt(p)}</small></div><div class="bar"><i style="width:${Math.min(100,pct(f,p))}%;background:var(${TVAR[t]})"></i></div><div class="sub"><span>Остаток до конца года</span><b>${fmt(Math.max(0,p-f))}</b></div></div>`}).join('')}</div>
+  <div class="panel"><h2>План / факт по месяцам <small>${canEdit?'Значения плана можно править: изменения сохраняются для всего отдела':'Только просмотр'}</small></h2>
+   <div class="tw"><table><thead><tr><th>Показатель</th>${months.map(m=>`<th class="${m===ld.slice(0,7)?'cur':''}">${MSH[+m.slice(5)-1]} ${m.slice(2,4)}</th>`).join('')}<th>Итого</th></tr></thead><tbody>${wdRow}${rows}</tbody></table></div>
+   <div class="note" style="margin-top:8px">Отклонение текущего месяца считается к плану на сегодня (доля прошедших рабочих дней). Поля с оранжевой рамкой изменены вручную.</div></div>
+  <div class="grid g2">
+   <div class="panel"><h2>План и факт, все типы <small>шт. в месяц</small></h2><div class="legend"><span><i style="background:var(--line)"></i>план</span><span><i style="background:var(--accent)"></i>факт</span></div><div class="chart"><canvas id="cMon"></canvas></div></div>
+   <div class="panel"><h2>Сравнение сценариев <small>ОБ, шт. в месяц</small></h2><div class="legend" id="scLeg"></div><div class="chart"><canvas id="cSc"></canvas></div></div>
+  </div>
+  <div class="panel"><h2>Остаток к производству на 2026 <small>из листа «Остаток» от 11.11.2026</small></h2><div class="dl">${Object.entries(r).map(([k,v])=>`<dt>${esc(k)}</dt><dd><b>${fmt(v)}</b> шт.</dd>`).join('')}<dt>Всего</dt><dd><b>${fmt(Object.values(r).reduce((a,b)=>a+(b||0),0))}</b> шт.</dd></div></div>`;
+};
+V.gpp.after=function(){
+  bindScen();const sc=scenario(),ld=lastDataDate();
+  document.querySelectorAll('[data-ov]').forEach(inp=>inp.onchange=async()=>{const [m,t]=inp.dataset.ov.split('|');const po=JSON.parse(JSON.stringify(S.settings.planOverrides||{}));po[m]=po[m]||{};po[m][t]=inp.value===''?null:+inp.value;await saveSettings({planOverrides:po});toast('План сохранён: '+mLabel(m)+', '+(t==='workdays'?'рабочие дни':t));render()});
+  const rb=$('#ovReset');if(rb)rb.onclick=async()=>{if(rb.dataset.c!=='1'){rb.dataset.c='1';rb.textContent='Нажмите ещё раз для сброса';setTimeout(()=>{rb.dataset.c='';rb.textContent='Сбросить ручные правки'},3000);return}await saveSettings({planOverrides:{}});toast('Ручные правки плана сброшены');render()};
+  mkChart($('#cMon'),{type:'bar',data:{labels:sc.months.map(m=>MSH[+m.slice(5)-1]+' '+m.slice(2,4)),datasets:[
+    {label:'План',data:sc.months.map(m=>TYPES.reduce((s,t)=>s+planFor(m).plan[t],0)),backgroundColor:css('--line'),borderRadius:3},
+    {label:'Факт',data:sc.months.map(m=>m<=ld.slice(0,7)?TYPES.reduce((s,t)=>s+monthFact(m,{})[t],0):null),backgroundColor:css('--accent'),borderRadius:3}]}});
+  const cols=[css('--c-ob'),css('--c-sob'),css('--c-pmk'),css('--c-sb'),css('--c-kol'),css('--fg2')];
+  const labels=S.base.scenarios[5].months;
+  $('#scLeg').innerHTML=S.base.scenarios.map((s,i)=>`<span><i style="background:${cols[i]}"></i>${esc(s.name.replace('ГПП 2026 ',''))}</span>`).join('')+'<span><i style="background:var(--fg)"></i>факт</span>';
+  mkChart($('#cSc'),{type:'line',data:{labels:labels.map(m=>MSH[+m.slice(5)-1]+' '+m.slice(2,4)),datasets:[...S.base.scenarios.map((s,i)=>({label:s.name,data:labels.map(m=>{const j=s.months.indexOf(m);return j>=0?s.plan['ОБ'][j]:null}),borderColor:cols[i],backgroundColor:cols[i],pointRadius:2,borderWidth:i===scenarioIdx()?3:1.5,tension:.2})),
+    {label:'Факт',data:labels.map(m=>m<=ld.slice(0,7)?monthFact(m,{})['ОБ']:null),borderColor:css('--fg'),backgroundColor:css('--fg'),pointRadius:3,borderWidth:2}]},options:{scales:{y:{beginAtZero:false,grid:{color:css('--line2')}},x:{grid:{display:false}}}}});
+};
+
+V.vypusk=function(){
+  const ld=lastDataDate();const mk=S.month||ld.slice(0,7);const sel=S.selDay||ld;
+  const months=[...new Set(scenario().months.concat(allDates().map(d=>d.slice(0,7))))].sort();
+  const pl=planFor(mk);const first=pd(mk+'-01');const off=(first.getDay()+6)%7;
+  let cells='';for(let i=0;i<off;i++)cells+='<div class="c x"></div>';
+  const d=new Date(first);const norm=TYPES.reduce((s,t)=>s+pl.plan[t],0)/(pl.workdays||1);
+  while(ymd(d).startsWith(mk)){const ds=ymd(d),t=dayTotals(ds),s=TYPES.reduce((a,k)=>a+t[k],0),wd=isWorkday(ds,pl.regime),dd=dayData(ds);
+    const k=s&&norm?Math.min(1,s/norm):0;const bg=s?`background:color-mix(in srgb,var(--accent) ${Math.round(12+k*50)}%,var(--panel))`:'';
+    cells+=`<button class="c ${wd?'':'hol'} ${ds===sel?'sel':''} ${dd.src==='manual'?'man':''}" data-sd="${ds}" style="${bg}" aria-label="${dru(ds)}: ${s} шт."><span class="n">${d.getDate()}</span><span class="q">${s||''}</span></button>`;d.setDate(d.getDate()+1)}
+  const dd=dayData(sel);const t=dayTotals(sel);
+  const projs=[...new Set([...Object.keys(dd.rows),...activeProjects()])].filter(p=>!SPECIAL.has(p)).sort();
+  ['брак','лишний','эксп'].forEach(p=>{if(dd.rows[p])projs.push(p)});
+  const canEdit=S.canWrite&&S.db;
+  const entry=`<div class="tw"><table class="entry"><thead><tr><th>Проект</th>${TYPES.map(k=>`<th>${k}</th>`).join('')}<th>Всего</th></tr></thead><tbody>
+    ${projs.map(p=>{const r=dd.rows[p]||{};const s=TYPES.reduce((a,k)=>a+(+r[k]||0),0);return `<tr><td>${esc(p)}</td>${TYPES.map(k=>`<td>${canEdit?`<input type="number" min="0" step="1" data-e="${esc(p)}|${k}" value="${r[k]||''}" aria-label="${esc(p)} ${k}">`:(r[k]||'·')}</td>`).join('')}<td><b>${s||''}</b></td></tr>`}).join('')}
+    <tr class="sum"><td>Итого</td>${TYPES.map(k=>`<td>${t[k]}</td>`).join('')}<td>${TYPES.reduce((a,k)=>a+t[k],0)}</td></tr></tbody></table></div>`;
+  return header('Суточный выпуск',`Календарь сдачи блоков и ввод факта за сутки · норма ${fmt(norm,1)} шт./сут. всех типов`,monthSelect('mSel',mk,months)+`<input type="date" id="daySel" value="${sel}" aria-label="Дата">`)+
+  `<div class="grid g-main">
+    <div class="panel"><h2>${dru(sel)} · ${['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][pd(sel).getDay()]}
+       <small>${dd.src==='manual'?'Ручной ввод'+(dd.at?' · '+new Date(dd.at).toLocaleString('ru-RU'):''):dd.src==='import'?'Из импорта Excel':'Из журнала выпуска'}</small></h2>
+      ${entry}
+      ${canEdit?`<div class="row-f" style="margin-top:12px"><label class="f" style="flex:1;min-width:220px">Примечание к смене<input id="dayNote" value="${esc(dd.note||'')}" placeholder="Простой формы №4, нехватка арматуры…"></label>
+       <label class="f">Добавить проект<select id="addProj"><option value="">—</option>${projectsList().concat(['брак','лишний','эксп']).filter(p=>!projs.includes(p)).map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
+       <button class="pri" id="saveDay">Сохранить сутки</button>${dd.src==='manual'?'<button id="delDay" class="ghost">Вернуть данные журнала</button>':''}</div>
+       <div class="note" style="margin-top:6px">Ручной ввод заменяет данные журнала за эти сутки для всех пользователей.</div>`:`<div class="note" style="margin-top:8px">${S.db?'У вас права только на просмотр.':'База данных недоступна в этом окне: ввод отключён.'}</div>`}
+    </div>
+    <div class="panel"><h2>${mLabel(mk)} <small>шт. за сутки, все типы</small></h2>
+      <div class="heat">${['пн','вт','ср','чт','пт','сб','вс'].map(x=>`<div class="dh">${x}</div>`).join('')}${cells}</div>
+      <div class="legend" style="margin-top:10px"><span><i style="background:repeating-linear-gradient(135deg,var(--panel2),var(--panel2) 2px,var(--line) 2px,var(--line) 4px)"></i>выходной / праздник</span><span><i style="background:var(--warn)"></i>ручной ввод</span></div>
+      <div class="note" style="margin-top:8px">Режим месяца: ${esc(pl.regime)}, рабочих дней по плану ${pl.workdays}.</div>
+    </div>
+  </div>
+  <div class="panel"><h2>Сдача по пролётам и сменам <small>${mLabel(mk)}, ОБ и СОБ из журнала</small></h2><div id="spanTbl"></div></div>`;
+};
+V.vypusk.after=function(){
+  $('#mSel').onchange=e=>{S.month=e.target.value;S.selDay=S.month+'-01';render()};
+  $('#daySel').onchange=e=>{if(e.target.value){S.selDay=e.target.value;S.month=S.selDay.slice(0,7);render()}};
+  document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{S.selDay=b.dataset.sd;render()});
+  const ap=$('#addProj');if(ap)ap.onchange=()=>{if(!ap.value)return;const tb=document.querySelector('table.entry tbody');const tr=document.createElement('tr');const p=ap.value;tr.innerHTML=`<td>${esc(p)}</td>${TYPES.map(k=>`<td><input type="number" min="0" step="1" data-e="${esc(p)}|${k}" aria-label="${esc(p)} ${k}"></td>`).join('')}<td></td>`;tb.insertBefore(tr,tb.lastElementChild);ap.querySelector(`option[value="${CSS.escape(p)}"]`)?.remove();ap.value=''};
+  const sv=$('#saveDay');if(sv)sv.onclick=async()=>{const rows={};document.querySelectorAll('[data-e]').forEach(i=>{const [p,k]=i.dataset.e.split('|');const v=+i.value;if(v>0){rows[p]=rows[p]||{};rows[p][k]=v}});
+    sv.disabled=true;try{await S.db.doc('facts/'+S.selDay).set({date:S.selDay,rows,note:$('#dayNote').value.trim(),by:S.uid||'',at:new Date().toISOString()});toast('Сутки '+dru(S.selDay)+' сохранены')}catch(e){dbErr(e)}sv.disabled=false};
+  const dl=$('#delDay');if(dl)dl.onclick=async()=>{try{await S.db.doc('facts/'+S.selDay).delete();toast('Ручной ввод за '+dru(S.selDay)+' удалён')}catch(e){dbErr(e)}};
+  // spans
+  const mk=S.month||lastDataDate().slice(0,7);const J=S.journal;const box=$('#spanTbl');
+  if(!J){box.innerHTML='<div class="empty">Журнал блоков загружается…</div>';return}
+  const agg={};J.rows.forEach(r=>{if(!r[0].startsWith(mk)||r[2]>1)return;const k=(r[4]||'—')+'|'+(r[5]||'—');agg[k]=(agg[k]||0)+r[6]});
+  const spans=[...new Set(Object.keys(agg).map(k=>k.split('|')[0]))].sort(),sh=[...new Set(Object.keys(agg).map(k=>k.split('|')[1]))].sort();
+  box.innerHTML=Object.keys(agg).length?`<div class="tw"><table><thead><tr><th>Пролёт</th>${sh.map(s=>`<th>Смена ${esc(s)}</th>`).join('')}<th>Всего</th></tr></thead><tbody>${spans.map(sp=>`<tr><td>${sp==='0'?'0 пролёт (СОБ)':esc(sp)+' пролёт'}</td>${sh.map(s=>`<td>${fmt(agg[sp+'|'+s]||0)}</td>`).join('')}<td><b>${fmt(sh.reduce((a,s)=>a+(agg[sp+'|'+s]||0),0))}</b></td></tr>`).join('')}</tbody></table></div><div class="note" style="margin-top:6px">Данные только из журнала Excel; ручной ввод пролёты не содержит.</div>`:'<div class="empty">В журнале нет записей за этот месяц.</div>';
+};
+
+V.proekty=function(){
+  const f=S.pFilter||'cur';const q=(S.pQ||'').toLowerCase();
+  let list=S.base.projects.slice();
+  const extra=S.base.schedule.items.filter(s=>!list.find(p=>p.name===s.project)).map(s=>({name:s.project,plan:s.blocks,fact:0,shipped:0,mounted:0,stock:0,remain:s.blocks,note:'',future:true}));
+  list=list.concat(extra);
+  Object.values(S.ref).forEach(r=>{if(r.name&&!list.find(p=>p.name===r.name))list.push({name:r.name,plan:refTotal(r),fact:0,shipped:0,mounted:0,stock:0,remain:refTotal(r),note:r.note||'',future:true})});
+  list.forEach(p=>{const r=refFind(p.name);if(r){const t=refTotal(r);if(t){p.plan=t;if(!p.future&&p.fact!=null)p.remain=Math.max(0,t-(p.fact||0))}if(r.note)p.note=r.note}});
+  list.forEach(p=>{p.done=(p.plan||0)>0&&(p.mounted||0)>=(p.plan||0);p.cur=!p.done&&!p.future&&(p.fact||0)>0||(p.stock>0)||(p.remain>0&&!p.future);});
+  const view=list.filter(p=>(f==='all'||(f==='cur'&&p.cur)||(f==='fut'&&p.future)||(f==='done'&&p.done))&&(!q||p.name.toLowerCase().includes(q)));
+  const T=S.base.totals;
+  return header('Проекты',`Выпуск, отгрузка, монтаж и склад по каждому ЖК · сводка на ${dru(S.base.asOf)}`,
+   `<input id="pQ" placeholder="Поиск проекта" value="${esc(S.pQ||'')}" aria-label="Поиск проекта"><div class="seg" id="pF">${[['cur','В работе'],['fut','Будущие'],['done','Завершены'],['all','Все']].map(([k,l])=>`<button data-f="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div>`)+
+  `<div class="grid g3"><div class="kpi"><div class="lbl">Выпущено за всё время</div><div class="v">${fmt(T.all)}</div><div class="sub"><span>2024: ${fmt(T['2024'])}</span><span>2025: ${fmt(T['2025'])}</span><span>2026: ${fmt(T['2026'])}</span></div></div>
+   <div class="kpi"><div class="lbl">На складе завода</div><div class="v">${fmt(list.reduce((s,p)=>s+Math.max(0,p.stock||0),0))}</div><div class="sub"><span>блоков ожидают отгрузки</span></div></div>
+   <div class="kpi"><div class="lbl">Осталось изготовить</div><div class="v">${fmt(list.filter(p=>!p.future).reduce((s,p)=>s+Math.max(0,p.remain||0),0))}</div><div class="sub"><span>по проектам в работе</span><span>+ ${fmt(extra.reduce((s,p)=>s+(p.plan||0),0))} в будущих</span></div></div></div>
+  <div class="panel"><h2>${view.length} ${view.length===1?'проект':'проектов'} <small>нажмите строку, чтобы открыть карточку</small></h2><div class="tw"><table><thead><tr><th>Проект</th><th>По проекту</th><th>Изготовлено</th><th>Отгружено</th><th>Смонтировано</th><th>На складе</th><th>Осталось</th><th class="l">Готовность</th><th class="l">Примечание</th></tr></thead><tbody>
+  ${view.map(p=>`<tr class="click" data-proj="${esc(p.name)}"><td><b>${esc(p.name)}</b>${p.future?' <span class="tag">в плане</span>':''}</td><td>${fmt(p.plan)}</td><td>${fmt(p.fact)}</td><td>${p.shipped!=null?fmt(p.shipped):'—'}</td><td>${p.mounted!=null?fmt(p.mounted):'—'}</td><td class="${p.stock>0?'':'muted'}">${p.stock!=null?fmt(p.stock):'—'}</td><td>${p.remain!=null?fmt(p.remain):'—'}</td>
+   <td class="l"><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:110px" title="изготовлено / смонтировано"><i style="width:${Math.min(100,pct(p.fact,p.plan))}%;opacity:.45"></i><i style="width:${Math.min(100,pct(p.mounted||0,p.plan))}%"></i></div><span class="muted">${fmt(pct(p.fact,p.plan),0)}%</span></div></td><td class="l muted">${esc(p.note)}</td></tr>`).join('')||'<tr><td colspan="9" class="muted">Ничего не найдено</td></tr>'}
+  </tbody></table></div><div class="note" style="margin-top:8px">Полоса: светлая часть — изготовлено, тёмная — смонтировано.</div></div>`;
+};
+V.proekty.after=function(){
+  document.querySelectorAll('#pF button').forEach(b=>b.onclick=()=>{S.pFilter=b.dataset.f;render()});
+  const q=$('#pQ');q.oninput=()=>{S.pQ=q.value;clearTimeout(q.t);q.t=setTimeout(()=>{render();const e=$('#pQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
+  document.querySelectorAll('[data-proj]').forEach(r=>r.onclick=()=>openProject(r.dataset.proj));
+};
+
+function openProject(name){
+  const p=S.base.projects.find(x=>x.name===name)||{name};const sc=S.base.schedule.items.find(x=>x.project===name);const pt=S.base.projectTypes.filter(x=>x.project===name);const pm=S.base.pm.find(x=>x.project===name);
+  const days=allDates().filter(d=>dayData(d).rows[name]);const tot={};TYPES.forEach(t=>tot[t]=0);days.forEach(d=>{const x=dayTotals(d,{project:name});TYPES.forEach(t=>tot[t]+=x[t])});
+  const sh=Object.entries(S.base.shipments).filter(([d,v])=>v[name]).map(([d,v])=>[d,v[name]]);
+  const mo=Object.entries(S.base.montage).filter(([d,v])=>v[name]).map(([d,v])=>[d,v[name]]);
+  const tasks=S.tasks.filter(t=>t.project===name&&!t.done);
+  $('#drawerRoot').innerHTML=`<div class="drawer-bg" id="dBg"></div><aside class="drawer" role="dialog" aria-label="Проект ${esc(name)}">
+   <div class="head"><div><h1>${esc(name)}</h1><p>${sc?esc(sc.sections||'')+' · кран '+esc(sc.crane):''}${pm?' · РП: '+esc(pm.pm)+(pm.site?', участок: '+esc(pm.site):''):''}</p></div><button id="dClose">Закрыть</button></div>
+   <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['По проекту',p.plan??sc?.blocks],['Изготовлено',p.fact],['Смонтировано',p.mounted],['На складе',p.stock]].map(([l,v])=>`<div class="kpi"><div class="lbl">${l}</div><div class="v">${fmt(v)}</div></div>`).join('')}</div>
+   ${refPanel(name)}
+   ${sc?`<div class="panel"><h2>Сроки</h2><div class="dl"><dt>Старт продаж</dt><dd>${dru(sc.sales)}</dd><dt>Производство</dt><dd>${dru(sc.prodStart)} — ${dru(sc.prodEnd)} (${fmt(sc.days)} дн.)</dd><dt>Монтаж крана</dt><dd>${dru(sc.craneUp)}</dd><dt>Монтаж блоков</dt><dd>${dru(sc.mountStart)} — ${dru(sc.mountEnd)}</dd><dt>Демонтаж крана</dt><dd>${dru(sc.craneDown)}</dd><dt>Объём завода</dt><dd>${fmt(sc.factory)} из ${fmt(sc.blocks)} блоков</dd><dt>Статус</dt><dd>${esc(sc.control||'')} ${sc.comment?'· '+esc(sc.comment):''}</dd>${pm?`<dt>Передача ключей</dt><dd>${dru(pm.keys)}</dd>`:''}</div></div>`:''}
+   ${pt.length?`<div class="panel"><h2>По типам блоков <small>лист «Остаток»</small></h2><div class="tw"><table><thead><tr><th>Тип</th><th>Всего</th><th>В 2026</th><th>Остаток</th><th>Произв.</th><th>Монтаж</th></tr></thead><tbody>${pt.map(x=>`<tr><td>${x.type}</td><td>${fmt(x.total)}</td><td>${fmt(x.y2026)}</td><td>${fmt(x.remain)}</td><td>${dru(x.prodStart)} — ${dru(x.prodEnd)}</td><td>${dru(x.mountStart)} — ${dru(x.mountEnd)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+   <div class="panel"><h2>Выпуск в 2026 <small>${TYPES.filter(t=>tot[t]).map(t=>t+' '+fmt(tot[t])).join(' · ')||'нет данных'}</small></h2><div class="chart sm"><canvas id="cProj"></canvas></div></div>
+   ${sh.length||mo.length?`<div class="panel"><h2>Отгрузка и монтаж <small>отгружено ${fmt(sh.reduce((s,x)=>s+x[1],0))} · смонтировано ${fmt(mo.reduce((s,x)=>s+x[1],0))} за 2026</small></h2><div class="chart sm"><canvas id="cPSh"></canvas></div></div>`:''}
+   ${tasks.length?`<div class="panel"><h2>Открытые задачи</h2><div class="tasks">${tasks.map(taskHtml).join('')}</div></div>`:''}
+  </aside>`;
+  const close=()=>{killDrawerCharts();$('#drawerRoot').innerHTML=''};
+  $('#dBg').onclick=close;$('#dClose').onclick=close;document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}});
+  const wk={};days.forEach(d=>{const w=weekKey(d);const x=dayTotals(d,{project:name});wk[w]=wk[w]||{};TYPES.forEach(t=>wk[w][t]=(wk[w][t]||0)+x[t])});const wks=Object.keys(wk).sort();
+  S.dCharts=[];
+  const c1=mkChart($('#cProj'),{type:'bar',data:{labels:wks.map(w=>dru(w).slice(0,5)),datasets:TYPES.filter(t=>tot[t]).map(t=>({label:t,data:wks.map(w=>wk[w][t]||0),backgroundColor:tc(t),stack:'s'}))},options:{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:css('--line2')}}}}});
+  if(c1)S.dCharts.push(c1);
+  if($('#cPSh')){const all=[...new Set(sh.map(x=>weekKey(x[0])).concat(mo.map(x=>weekKey(x[0]))))].sort();const sw={},mw={};sh.forEach(([d,v])=>sw[weekKey(d)]=(sw[weekKey(d)]||0)+v);mo.forEach(([d,v])=>mw[weekKey(d)]=(mw[weekKey(d)]||0)+v);
+    const c2=mkChart($('#cPSh'),{type:'bar',data:{labels:all.map(w=>dru(w).slice(0,5)),datasets:[{label:'Отгрузка',data:all.map(w=>sw[w]||0),backgroundColor:css('--c-sb')},{label:'Монтаж',data:all.map(w=>mw[w]||0),backgroundColor:css('--c-sob')}]}});if(c2)S.dCharts.push(c2)}
+}
+function killDrawerCharts(){(S.dCharts||[]).forEach(c=>{c.destroy();S.charts=S.charts.filter(x=>x!==c)});S.dCharts=[]}
+function weekKey(ds){const d=pd(ds);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)}
+
+/* ---------- справочник проектов ---------- */
+const STATUSES=['План','Производство','Монтаж','Завершён'];
+function refId(name){let h=5381;const s=String(name).trim().toLowerCase();for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'p-'+h.toString(16)}
+function refFind(name){return S.ref[refId(name)]||Object.values(S.ref).find(r=>r.name===name)||null}
+function refTotal(r){if(!r)return 0;if(r.total!=null&&r.total!=='')return +r.total;const c=r.counts||{};return TYPES.reduce((s,t)=>s+(+c[t]||0),0)}
+function refDefault(name){
+  const p=S.base.projects.find(x=>x.name===name)||{},sc=S.base.schedule.items.find(x=>x.project===name)||{},pm=S.base.pm.find(x=>x.project===name)||{};
+  const pt=S.base.projectTypes.filter(x=>x.project===name);const counts={};pt.forEach(x=>counts[x.type]=(counts[x.type]||0)+(x.total||0));
+  const minD=(k)=>pt.map(x=>x[k]).filter(Boolean).sort()[0],maxD=(k)=>pt.map(x=>x[k]).filter(Boolean).sort().slice(-1)[0];
+  const plan=p.plan||sc.blocks||null;
+  const today=S.base.today,pe=sc.prodEnd||maxD('prodEnd'),me=sc.mountEnd||maxD('mountEnd');
+  let status='План';
+  if(p.plan&&(p.mounted||0)>=p.plan)status='Завершён';
+  else if(p.plan&&(p.fact||0)>=p.plan&&p.mounted==null&&!(p.stock>0))status='Завершён';
+  else if(!p.plan&&me&&me<today)status='Завершён';
+  else if((p.mounted||0)>0||(me&&sc.mountStart&&sc.mountStart<=today&&me>=today&&(p.fact||0)>0))status='Монтаж';
+  else if((p.fact||0)>0||(sc.prodStart&&sc.prodStart<=today&&(!pe||pe>=today)))status='Производство';
+  return {name,status,sections:sc.sections||'',counts,total:plan,factory:sc.factory||null,crane:sc.crane||'',
+    prodStart:sc.prodStart||minD('prodStart')||pm.start||'',prodEnd:sc.prodEnd||maxD('prodEnd')||pm.end||'',
+    mountStart:sc.mountStart||minD('mountStart')||'',mountEnd:sc.mountEnd||maxD('mountEnd')||'',
+    sales:sc.sales||pm.sales||'',keys:pm.keys||'',pm:pm.pm||'',site:pm.site||'',note:p.note||''};
+}
+function refMerged(name){const d=refDefault(name),r=refFind(name);if(!r)return Object.assign(d,{src:'excel'});const m=Object.assign({},d,r);m.counts=Object.assign({},d.counts,r.counts||{});m.src='edited';return m}
+function refNames(){return [...new Set([...S.base.projects.map(p=>p.name),...S.base.projectTypes.map(p=>p.project),...S.base.schedule.items.map(s=>s.project),...Object.values(S.ref).map(r=>r.name).filter(Boolean)])].filter(n=>n&&!SPECIAL.has(n))}
+function refPanel(name){const r=refMerged(name);const c=r.counts||{};if(!TYPES.some(t=>c[t])&&!refTotal(r))return '';
+  return `<div class="panel"><h2>Блоки по справочнику <small>${r.src==='edited'?'изменено в справочнике':'из данных Excel'}</small></h2><div class="tw"><table><thead><tr>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th></tr></thead><tbody><tr>${TYPES.map(t=>`<td>${c[t]?fmt(c[t]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(refTotal(r))}</b></td></tr></tbody></table></div></div>`}
+
+V.spravochnik=function(){
+  const f=S.rFilter||'act',q=(S.rQ||'').toLowerCase();
+  const all=refNames().map(refMerged);
+  const list=all.filter(r=>(f==='all'||(f==='act'&&r.status!=='Завершён')||(f==='done'&&r.status==='Завершён')||(f==='edit'&&r.src==='edited'))&&(!q||r.name.toLowerCase().includes(q))).sort((a,b)=>STATUSES.indexOf(a.status)-STATUSES.indexOf(b.status)||String(a.prodStart||'9').localeCompare(String(b.prodStart||'9'))||a.name.localeCompare(b.name));
+  const act=all.filter(r=>r.status!=='Завершён');const sumT={};TYPES.forEach(t=>sumT[t]=act.reduce((s,r)=>s+(+(r.counts||{})[t]||0),0));
+  const canEdit=S.canWrite&&S.db;
+  const stPill=s=>`<span class="pill ${s==='Завершён'?'n':s==='Монтаж'?'good':s==='Производство'?'warn':'n'}" ${s==='План'?'style="color:var(--accent)"':''}>${s}</span>`;
+  return header('Справочник проектов','Количество блоков по типам, сроки, кран и ответственные по каждому ЖК',
+   `<input id="rQ" placeholder="Поиск проекта" value="${esc(S.rQ||'')}" aria-label="Поиск проекта"><div class="seg" id="rF">${[['act','Действующие'],['done','Завершённые'],['edit','Изменённые'],['all','Все']].map(([k,l])=>`<button data-f="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div>${canEdit?'<button class="pri" id="rAdd">Добавить проект</button>':''}${S.dl?'<button id="rXls">Скачать (.xlsx)</button>':''}`)+
+  `<div class="kpis">${TYPES.map(t=>`<div class="kpi"><div class="lbl"><span class="sw" style="background:var(${TVAR[t]})"></span>${t}</div><div class="v">${fmt(sumT[t])}</div><div class="sub"><span>в действующих проектах</span></div></div>`).join('')}</div>
+  <div class="panel"><h2>${list.length} проектов <small>${canEdit?'нажмите строку, чтобы изменить данные':'только просмотр'}</small></h2>
+  <div class="tw"><table><thead><tr><th>Проект</th><th class="l">Статус</th><th class="l">Секции</th>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th><th class="l">Кран</th><th class="l">Производство</th><th class="l">Монтаж</th><th class="l">РП</th><th class="l">Источник</th></tr></thead><tbody>
+  ${list.map(r=>`<tr class="click" data-ref="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td class="l">${stPill(r.status)}</td><td class="l muted">${esc(r.sections||'')}</td>${TYPES.map(t=>`<td>${(r.counts||{})[t]?fmt(r.counts[t]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(refTotal(r)||null)}</b></td><td class="l">${esc(r.crane||'')}</td><td class="l">${r.prodStart?dru(r.prodStart)+' — '+dru(r.prodEnd):'<span class="muted">—</span>'}</td><td class="l">${r.mountStart?dru(r.mountStart)+' — '+dru(r.mountEnd):'<span class="muted">—</span>'}</td><td class="l">${esc(r.pm||'')}</td><td class="l">${r.src==='edited'?'<span class="pill warn">изменено</span>':'<span class="pill n">Excel</span>'}</td></tr>`).join('')||`<tr><td colspan="${TYPES.length+10}" class="muted">Ничего не найдено</td></tr>`}
+  </tbody></table></div><div class="note" style="margin-top:8px">«Excel» — данные взяты из листов «Остаток», «Проекты» и «План производство+краны». После правки строка помечается «изменено», и новые цифры используются в разделе «Проекты».</div></div>`;
+};
+V.spravochnik.after=function(){
+  document.querySelectorAll('#rF button').forEach(b=>b.onclick=()=>{S.rFilter=b.dataset.f;render()});
+  const q=$('#rQ');q.oninput=()=>{S.rQ=q.value;clearTimeout(q.t);q.t=setTimeout(()=>{render();const e=$('#rQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
+  document.querySelectorAll('[data-ref]').forEach(r=>r.onclick=()=>openRef(r.dataset.ref));
+  const a=$('#rAdd');if(a)a.onclick=()=>openRef(null);
+  const x=$('#rXls');if(x)x.onclick=async()=>{const rows=refNames().map(refMerged);const aoa=[['Проект','Статус','Секции',...TYPES,'Всего блоков','Объём завода','Кран','Старт продаж','Начало производства','Окончание производства','Начало монтажа','Окончание монтажа','Передача ключей','РП','Участок','Примечание']].concat(rows.map(r=>[r.name,r.status,r.sections||'',...TYPES.map(t=>(r.counts||{})[t]||0),refTotal(r)||'',r.factory||'',r.crane||'',r.sales||'',r.prodStart||'',r.prodEnd||'',r.mountStart||'',r.mountEnd||'',r.keys||'',r.pm||'',r.site||'',r.note||'']));await saveXlsx('Справочник проектов',aoa,'spravochnik-proektov.xlsx')};
+};
+function openRef(name){
+  const isNew=!name;const r=isNew?{name:'',status:'План',counts:{},src:'new'}:refMerged(name);const canEdit=S.canWrite&&S.db;const dis=canEdit?'':'disabled';
+  const inp=(id,lbl,val,type='text',extra='')=>`<label class="f">${lbl}<input id="${id}" type="${type}" value="${esc(val??'')}" ${dis} ${extra}></label>`;
+  $('#drawerRoot').innerHTML=`<div class="drawer-bg" id="dBg"></div><aside class="drawer" role="dialog" aria-label="Карточка проекта">
+   <div class="head"><div><h1>${isNew?'Новый проект':esc(r.name)}</h1><p>${isNew?'Заполните название и количество блоков':r.src==='edited'?'Данные изменены в справочнике':'Данные из Excel, можно уточнить'}</p></div><button id="dClose">Закрыть</button></div>
+   <form id="refForm" class="stack">
+    <div class="panel"><h2>Проект</h2><div class="grid g2">
+      ${inp('rfName','Название ЖК / очереди',r.name,'text',isNew?'required placeholder="Parkland WAY K"':'readonly')}
+      <label class="f">Статус<select id="rfStatus" ${dis}>${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></label>
+      ${inp('rfSections','Секции',r.sections,'text','placeholder="S1,S2,S3"')}
+      ${inp('rfCrane','Кран',r.crane,'text','placeholder="546"')}
+    </div></div>
+    <div class="panel"><h2>Количество блоков <small>шт., изготавливает завод</small></h2>
+      <div class="row-f">${TYPES.map(t=>`<label class="f"><span><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(${TVAR[t]})"></span> ${t}</span><input type="number" min="0" step="1" id="rfC-${TYPES.indexOf(t)}" value="${(r.counts||{})[t]??''}" ${dis}></label>`).join('')}</div>
+      <div class="row-f" style="margin-top:12px"><label class="f">Всего блоков в проекте<input type="number" min="0" id="rfTotal" value="${r.total??''}" ${dis}></label>
+        <label class="f">Объём завода<input type="number" min="0" id="rfFactory" value="${r.factory??''}" ${dis}></label>
+        <div class="f"><span>Сумма по типам</span><b id="rfSum" style="font-size:18px;font-family:var(--f-head)">0</b></div>
+        ${canEdit?'<button type="button" id="rfUseSum" class="ghost">Взять сумму как «Всего»</button>':''}</div>
+      <div class="note" style="margin-top:6px">«Всего» может быть больше суммы по типам, если часть блоков делают не на заводе.</div></div>
+    <div class="panel"><h2>Сроки</h2><div class="grid g2">
+      ${inp('rfSales','Старт продаж',r.sales,'date')}${inp('rfKeys','Передача ключей',r.keys,'date')}
+      ${inp('rfPS','Начало производства',r.prodStart,'date')}${inp('rfPE','Окончание производства',r.prodEnd,'date')}
+      ${inp('rfMS','Начало монтажа',r.mountStart,'date')}${inp('rfME','Окончание монтажа',r.mountEnd,'date')}
+    </div></div>
+    <div class="panel"><h2>Ответственные</h2><div class="grid g2">${inp('rfPm','Руководитель проекта',r.pm)}${inp('rfSite','Начальник участка',r.site)}</div>
+      <label class="f" style="margin-top:12px">Примечание<textarea id="rfNote" rows="2" ${dis}>${esc(r.note||'')}</textarea></label></div>
+    ${canEdit?`<div class="row-f"><button class="pri" type="submit">Сохранить</button>${!isNew&&refFind(r.name)?`<button type="button" class="ghost" id="rfReset">${refDefault(r.name).total||S.base.projectTypes.some(x=>x.project===r.name)?'Вернуть данные Excel':'Удалить проект'}</button>`:''}</div>`:'<div class="note">Изменять справочник могут пользователи с правом записи.</div>'}
+   </form></aside>`;
+  const close=()=>{$('#drawerRoot').innerHTML=''};$('#dBg').onclick=close;$('#dClose').onclick=close;
+  const sum=()=>{const v=TYPES.reduce((s,t,i)=>s+(+$('#rfC-'+i).value||0),0);$('#rfSum').textContent=fmt(v);return v};sum();
+  TYPES.forEach((t,i)=>$('#rfC-'+i).oninput=sum);
+  const us=$('#rfUseSum');if(us)us.onclick=()=>{$('#rfTotal').value=sum()};
+  const rs=$('#rfReset');if(rs)rs.onclick=async()=>{if(rs.dataset.c!=='1'){rs.dataset.c='1';rs.textContent='Нажмите ещё раз для подтверждения';return}try{await S.db.doc('refProjects/'+refFind(r.name).id).delete();toast('Изменения по '+r.name+' удалены');close()}catch(e){dbErr(e)}};
+  $('#refForm').onsubmit=async e=>{e.preventDefault();if(!canEdit)return;const nm=$('#rfName').value.trim();if(!nm){toast('Укажите название проекта');return}
+    if(isNew&&refNames().some(n=>n.toLowerCase()===nm.toLowerCase())){toast('Проект «'+nm+'» уже есть в справочнике');return}
+    const counts={};TYPES.forEach((t,i)=>{const v=$('#rfC-'+i).value;if(v!=='')counts[t]=+v});
+    const numOrNull=v=>v===''?null:+v;
+    const doc={name:nm,status:$('#rfStatus').value,sections:$('#rfSections').value.trim(),crane:$('#rfCrane').value.trim(),counts,total:numOrNull($('#rfTotal').value),factory:numOrNull($('#rfFactory').value),
+      sales:$('#rfSales').value,keys:$('#rfKeys').value,prodStart:$('#rfPS').value,prodEnd:$('#rfPE').value,mountStart:$('#rfMS').value,mountEnd:$('#rfME').value,
+      pm:$('#rfPm').value.trim(),site:$('#rfSite').value.trim(),note:$('#rfNote').value.trim(),by:S.uid||'',at:new Date().toISOString()};
+    const id=(refFind(nm)||{}).id||refId(nm);
+    try{await S.db.doc('refProjects/'+id).set(doc);toast('Справочник обновлён: '+nm);close()}catch(er){dbErr(er)}};
+}
+
+/* ---------- движение кранов (КБ) ---------- */
+const KB_LEFT=270;
+const kbUTC=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const kbAdd=(s,n)=>new Date(kbUTC(s)+n*864e5).toISOString().slice(0,10);
+const kbDiff=(a,b)=>Math.round((kbUTC(b)-kbUTC(a))/864e5);
+const kbDow=s=>new Date(kbUTC(s)).getUTCDay();
+const kbToday=()=>ymd(new Date());
+function kbParams(){return Object.assign({},S.base.kb.params,{from:'2026-08-01',to:'2027-08-31'},S.kbo.settings||{})}
+function kbLimit(m){const st=S.kbo.settings||{};const l=(st.limits||{})[m];if(l!=null&&l!=='')return +l;const b=S.base.kb.limits[m];return b!=null?b:Math.round((S.base.schedule.params.capacity||11791)/12)}
+function kbCranes(){const out=[];const seen=new Set();S.base.kb.cranes.forEach(c=>{const o=S.kbo.cranes[c.id];seen.add(c.id);if(o&&o.deleted)return;out.push(Object.assign({},c,o||{}))});Object.values(S.kbo.cranes).forEach(c=>{if(!seen.has(c.id)&&!c.deleted)out.push(c)});return out.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru',{numeric:true}))}
+function kbColor(name){const cs=kbCranes();const c=cs.find(x=>x.name===name);const i=c&&c.color!=null?c.color:Math.max(0,cs.findIndex(x=>x.name===name));return `var(--k${(i<0?7:i)%8})`}
+function kbJobs(){const out=[];const seen=new Set();S.base.kb.jobs.forEach(j=>{seen.add(j.id);const o=S.kbo.jobs[j.id];if(o&&o.deleted)return;out.push(Object.assign({},j,o||{}))});Object.values(S.kbo.jobs).forEach(j=>{if(!seen.has(j.id)&&!j.deleted)out.push(j)});return out}
+function kbProj(name){const b=S.base.kb.projects[name]||{};const o=S.kbo.projects[refId(name)];const sec=Object.assign({},b.sections||{},(o&&o.sections)||{});if(o&&o.removed)(o.removed||[]).forEach(s=>delete sec[s]);
+  return {name,sales:(o&&o.sales)||b.sales||(S.base.schedule.items.find(x=>x.project===name)||{}).sales||null,sections:sec,layout:o&&o.layout||null}}
+function kbProjectNames(){return [...new Set([...Object.keys(S.base.kb.projects),...kbJobs().map(j=>j.project),...Object.values(S.kbo.projects).map(p=>p.name).filter(Boolean),...S.base.schedule.items.map(s=>s.project)])].sort((a,b)=>a.localeCompare(b,'ru'))}
+const kbHol=()=>{if(!kbHol.s)kbHol.s=new Set(S.base.holidays.map(h=>h[0]));return kbHol.s};
+function kbWork(ds,reg){if(kbHol().has(ds))return false;const w=kbDow(ds);if(reg==='7/0')return true;if(reg==='5/2')return w!==0&&w!==6;return w!==0}
+function secSort(a,b){return (+a.slice(1)||0)-(+b.slice(1)||0)}
+function kbRuleDays(job,secs,P){
+  const fl=job.sections.map(s=>(secs[s]||{}).floors||0);
+  const parts=[];// {secs:[], days}
+  if(job.mode==='parallel'){for(let i=0;i<job.sections.length;i+=2){const g=job.sections.slice(i,i+2),f=fl.slice(i,i+2);parts.push({secs:g,days:g.length===2?Math.max(...f)*P.parDays:f[0]*P.seqDays})}}
+  else job.sections.forEach((s,i)=>parts.push({secs:[s],days:fl[i]*P.seqDays}));
+  let total=parts.reduce((a,p)=>a+p.days,0);
+  if(!total){const bl=job.sections.reduce((a,s)=>a+((secs[s]||{}).blocks||0),0)||+job.blocks||0;total=bl?Math.ceil(bl/(S.base.schedule.params.craneRate||9)):30;parts.length=0;parts.push({secs:job.sections.slice(),days:total})}
+  return {total,parts};
+}
+function kbWalk(start,n,reg){let d=start,c=0,guard=0;if(n<=0)return start;while(guard++<2000){if(kbWork(d,reg)){c++;if(c>=n)return kbAdd(d,1)}d=kbAdd(d,1)}return d}
+function kbCompute(j,P){
+  P=P||kbParams();const pj=kbProj(j.project);const secs=pj.sections;
+  const ready=kbAdd(j.asmStart,+j.asmDays||0);const rule=kbRuleDays(j,secs,P);
+  const ruleEnd=kbWalk(ready,rule.total,P.regime);
+  const manual=j.durManual!=null&&j.durManual!=='';
+  const mEnd=manual?kbAdd(ready,+j.durManual):ruleEnd;
+  const cal=kbDiff(ready,mEnd);let wd=0;for(let d=ready;d<mEnd;d=kbAdd(d,1))if(kbWork(d,P.regime))wd++;
+  const dEnd=kbAdd(mEnd,+j.disDays||0);
+  const known=j.sections.filter(s=>secs[s]);const blocks=known.reduce((a,s)=>a+(secs[s].blocks||0),0)||(+j.blocks||0);
+  // section finish dates: scale rule parts onto actual span
+  const fin={};let acc=0;rule.parts.forEach(p=>{acc+=p.days;const frac=rule.total?acc/rule.total:1;const off=Math.max(1,Math.round(cal*frac));p.secs.forEach(s=>fin[s]=kbAdd(ready,off-1))});
+  return {ready,mEnd,dEnd,cal,wd,blocks,perDay:wd?blocks/wd:0,ruleW:rule.total,ruleCal:kbDiff(ready,ruleEnd),manual,missing:j.sections.filter(s=>!secs[s]),fin};
+}
+function kbAll(){const P=kbParams();return kbJobs().map(j=>Object.assign({},j,{c:kbCompute(j,P)}))}
+function kbConflicts(all){const conf=new Map();kbCranes().forEach(cr=>{const js=all.filter(j=>j.crane===cr.name).sort((a,b)=>a.asmStart<b.asmStart?-1:1);for(let i=0;i<js.length;i++)for(let k=i+1;k<js.length;k++){if(js[k].asmStart<js[i].c.dEnd){const a=conf.get(js[i].id)||[],b=conf.get(js[k].id)||[];a.push(js[k].id);b.push(js[i].id);conf.set(js[i].id,a);conf.set(js[k].id,b)}}});return conf}
+function kbIdle(all,crane,from,to){const js=all.filter(j=>j.crane===crane).sort((a,b)=>a.asmStart<b.asmStart?-1:1);const gaps=[];let cur=from;js.forEach(j=>{if(j.asmStart>=to||j.c.dEnd<=from)return;if(j.asmStart>cur)gaps.push({from:cur,to:j.asmStart});if(j.c.dEnd>cur)cur=j.c.dEnd});if(cur<to)gaps.push({from:cur,to});return gaps.filter(g=>g.to>g.from).map(g=>Object.assign(g,{days:kbDiff(g.from,g.to)}))}
+function kbMonthly(all,P){const mon={},prod={};all.forEach(j=>{if(!j.c.perDay)return;for(let d=j.c.ready;d<j.c.mEnd;d=kbAdd(d,1)){if(!kbWork(d,P.regime))continue;const m=d.slice(0,7);mon[m]=(mon[m]||0)+j.c.perDay;const pm=kbAdd(d,-(+P.buffer||0)).slice(0,7);prod[pm]=(prod[pm]||0)+j.c.perDay}});return {mon,prod}}
+function kbCraneDays(all,crane,m){// work/idle days of crane in month m (calendar, occupancy incl. assembly)
+  const first=m+'-01',last=kbAdd(kbAdd(first,32).slice(0,7)+'-01',0);let work=0,tot=0;const occ=all.filter(j=>j.crane===crane);for(let d=first;d<last;d=kbAdd(d,1)){tot++;if(occ.some(j=>d>=j.asmStart&&d<j.c.dEnd))work++}return {work,idle:tot-work,tot}}
+function kbMonths(P){const ms=[];let m=P.from.slice(0,7);while(m<=P.to.slice(0,7)){ms.push(m);m=kbAdd(m+'-01',32).slice(0,7)}return ms}
+function kbPicSvg(name,cell=7,all,layOv){const pj=kbProj(name);const lay=layOv||pj.layout||kbAutoLayout(name,all);const js=(all||kbAll()).filter(j=>j.project===name);
+  const secCrane={};js.forEach(j=>j.sections.forEach(s=>secCrane[s]=j.crane));
+  const xs=[...lay.cells.map(c=>c[0]),...lay.cranes.map(c=>c[0])],ys=[...lay.cells.map(c=>c[1]),...lay.cranes.map(c=>c[1])];
+  if(!xs.length)return `<svg class="kb-pic" width="${cell*6}" height="${cell*3}" viewBox="0 0 6 3" aria-hidden="true"></svg>`;
+  const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,h=Math.max(...ys)-y0+1;
+  return `<svg class="kb-pic" width="${w*cell+4}" height="${h*cell+4}" viewBox="-0.3 -0.3 ${w+.6} ${h+.6}" aria-label="Схема секций ${esc(name)}">${lay.cells.map(([x,y,s])=>`<rect x="${x-x0+.06}" y="${y-y0+.06}" width=".88" height=".88" rx=".12" style="fill:${secCrane[s]?kbColor(secCrane[s]):'var(--fg3)'}"><title>${esc(s)}${secCrane[s]?' · кран '+esc(secCrane[s]):''}</title></rect>`).join('')}${lay.cranes.map(([x,y,c])=>`<circle cx="${x-x0+.5}" cy="${y-y0+.5}" r=".36" style="fill:var(--panel);stroke:${kbColor(c)}" stroke-width=".16"><title>Кран ${esc(c)}</title></circle><circle cx="${x-x0+.5}" cy="${y-y0+.5}" r=".12" style="fill:${kbColor(c)}"></circle>`).join('')}</svg>`}
+function kbAutoLayout(name,all){const pj=kbProj(name);const secs=Object.keys(pj.sections).sort(secSort);const js=(all||kbJobs()).filter(j=>j.project===name);
+  const used=[...new Set([...secs,...js.flatMap(j=>j.sections)])].sort(secSort);const cells=used.map((s,i)=>[i,0,s]);const cranes=[];
+  js.forEach(j=>{const xs=j.sections.map(s=>used.indexOf(s)).filter(i=>i>=0);if(!xs.length)return;const mid=Math.round((Math.min(...xs)+Math.max(...xs))/2);if(!cranes.some(c=>c[0]===mid&&c[2]===j.crane))cranes.push([mid,1,j.crane])});
+  return {cells,cranes}}
+
+V.krany=function(){
+  const P=kbParams(),all=kbAll(),conf=kbConflicts(all),cranes=kbCranes(),dw=S.kbZoom||8,today=kbToday();
+  const days=kbDiff(P.from,P.to)+1,W=days*dw,X=ds=>kbDiff(P.from,ds)*dw;
+  const clipX=(a,b)=>{const l=Math.max(0,X(a)),r=Math.min(W,X(b));return r>l?[l,r-l]:null};
+  const months=kbMonths(P);const {mon,prod}=kbMonthly(all,P);
+  const canEdit=S.canWrite&&S.db;
+  const mcells=(fn)=>months.map(m=>{const a=m+'-01'<P.from?P.from:m+'-01',nx=kbAdd(m+'-01',32).slice(0,7)+'-01',b=nx>kbAdd(P.to,1)?kbAdd(P.to,1):nx;const c=clipX(a,b);return c?fn(m,c):''}).join('');
+  const q=(S.kbQ||'').toLowerCase();
+  // header
+  let h=`<div class="kb-head">
+   <div class="kb-r" style="min-height:24px"><div class="kb-l">Месяц</div><div class="kb-t" style="width:${W}px">${mcells((m,[l,w])=>`<div class="kb-mo" style="left:${l}px;width:${w}px">${MONTHS[+m.slice(5)-1]} ${m.slice(0,4)}</div>`)}</div></div>
+   ${dw>=12?`<div class="kb-r" style="min-height:22px"><div class="kb-l">День</div><div class="kb-t" style="width:${W}px">${Array.from({length:days},(_,i)=>{const d=kbAdd(P.from,i);return `<div class="kb-dn ${kbDow(d)===0?'sun':''}" style="left:${i*dw}px;width:${dw}px">${+d.slice(8)}</div>`}).join('')}</div></div>`:''}
+   <div class="kb-r"><div class="kb-l"><b>Монтаж, блоков</b><small>сумма по всем кранам за месяц</small></div><div class="kb-t" style="width:${W}px">${mcells((m,[l,w])=>`<div class="kb-mo sum" style="left:${l}px;width:${w}px" title="Монтаж ${mLabel(m)}">${fmt(mon[m]||0)}</div>`)}</div></div>
+   <div class="kb-r"><div class="kb-l"><b>Производство / лимит</b><small>потребность за ${fmt(P.buffer)} дн. до монтажа</small></div><div class="kb-t" style="width:${W}px">${mcells((m,[l,w])=>{const p=prod[m]||0,L=kbLimit(m),cl=p>L?'over':p>L*.9?'near':'';return `<div class="kb-mo sum ${cl}" style="left:${l}px;width:${w}px" title="Нужно произвести ${fmt(p)} при лимите ${fmt(L)}">${fmt(p)} / ${fmt(L)}</div>`})}</div></div>
+  </div>`;
+  // crane rows
+  let cr=`<div class="kb-r kb-sec"><div class="kb-l">Краны · работа и простой</div><div class="kb-t" style="width:${W}px"></div></div>`;
+  cranes.forEach(c=>{const js=all.filter(j=>j.crane===c.name);const idle=kbIdle(all,c.name,today>P.from?today:P.from,P.to);const idleD=idle.reduce((a,g)=>a+g.days,0);const span=kbDiff(today>P.from?today:P.from,P.to);
+    const cur=js.find(j=>today>=j.asmStart&&today<j.c.dEnd);
+    cr+=`<div class="kb-r"><div class="kb-l" style="--kc:${kbColor(c.name)}"><b><span class="kb-chip" style="--kc:${kbColor(c.name)}"><i></i>${esc(c.name)}</span> ${cur?esc(cur.project):'<span class="muted">свободен</span>'}</b><small>с сегодня: работа ${fmt(span-idleD)} дн · простой ${fmt(idleD)} дн</small></div><div class="kb-t" style="width:${W}px">`+
+      idle.map(g=>{const cc=clipX(g.from,g.to);return cc?`<div class="kb-b idle" data-idle="${esc(c.name)}|${g.from}|${g.to}" style="left:${cc[0]}px;width:${cc[1]}px" title="Простой ${fmt(g.days)} дн: ${dru(g.from)} — ${dru(kbAdd(g.to,-1))}. Нажмите, чтобы назначить работу">${cc[1]>60?'простой '+g.days+' дн':''}</div>`:''}).join('')+
+      js.map(j=>{const k=`--kc:${kbColor(j.crane)}`,cf=conf.has(j.id)?'conf':'';const a=clipX(j.asmStart,j.c.ready),m=clipX(j.c.ready,j.c.mEnd),d=clipX(j.c.mEnd,j.c.dEnd);
+        return (a?`<div class="kb-b asm ${cf}" style="${k};left:${a[0]}px;width:${a[1]}px" data-open="${j.id}" title="Монтаж крана ${dru(j.asmStart)}"></div>`:'')+(m?`<div class="kb-b mon ${cf}" style="${k};left:${m[0]}px;width:${m[1]}px" data-open="${j.id}" title="${esc(j.project)} ${j.sections.join(',')}: ${dru(j.c.ready)} — ${dru(kbAdd(j.c.mEnd,-1))}">${m[1]>50?esc(j.project):''}</div>`:'')+(d?`<div class="kb-b dis ${cf}" style="${k};left:${d[0]}px;width:${d[1]}px" data-open="${j.id}" title="Демонтаж до ${dru(kbAdd(j.c.dEnd,-1))}"></div>`:'')}).join('')+`</div></div>`});
+  // projects
+  const pnames=[...new Set(all.map(j=>j.project))].filter(n=>!q||n.toLowerCase().includes(q)).sort((a,b)=>{const fa=all.filter(j=>j.project===a).map(j=>j.asmStart).sort()[0],fb=all.filter(j=>j.project===b).map(j=>j.asmStart).sort()[0];return fa<fb?-1:1});
+  let pr=`<div class="kb-r kb-sec"><div class="kb-l">Проекты · секции · кран</div><div class="kb-t" style="width:${W}px"></div></div>`;
+  pnames.forEach(n=>{const pj=kbProj(n),js=all.filter(j=>j.project===n).sort((a,b)=>a.asmStart<b.asmStart?-1:1);const bl=Object.values(pj.sections).reduce((a,s)=>a+(s.blocks||0),0);
+    const st=js.map(j=>j.asmStart).sort()[0],en=js.map(j=>j.c.dEnd).sort().slice(-1)[0];const sp=clipX(st,en);
+    pr+=`<div class="kb-r proj"><div class="kb-l" data-kbproj="${esc(n)}" title="Секции и схема крана">${kbPicSvg(n,7,all)}<div><b>${esc(n)}</b><small>${Object.keys(pj.sections).length} секц. · ${fmt(bl)} бл.${pj.sales?' · продажи '+dru(pj.sales):''}</small></div></div><div class="kb-t" style="width:${W}px">${sp?`<div style="position:absolute;left:${sp[0]}px;width:${sp[1]}px;top:13px;height:4px;border-radius:2px;background:var(--line)"></div>`:''}</div></div>`;
+    js.forEach(j=>{const k=`--kc:${kbColor(j.crane)}`,cf=conf.has(j.id)?'conf':'',sel=S.kbSel===j.id?'sel':'';const a=clipX(j.asmStart,j.c.ready),m=clipX(j.c.ready,j.c.mEnd),d=clipX(j.c.mEnd,j.c.dEnd);const dg=canEdit?'drag':'';
+      pr+=`<div class="kb-r job"><div class="kb-l" data-open="${j.id}" style="cursor:pointer"><b>${esc(j.sections.join(', ')||'—')} <span class="kb-chip" style="--kc:${kbColor(j.crane)}"><i></i>${esc(j.crane)}</span> <span class="tag" title="${j.mode==='parallel'?'Параллельный монтаж':'Последовательный монтаж'}">${j.mode==='parallel'?'∥ паралл.':'→ послед.'}</span></b><small>${fmt(j.c.blocks)} бл · ${j.c.cal} дн${j.c.manual?' (вручную)':' (по правилу)'} · ${dru(j.c.ready)}–${dru(kbAdd(j.c.mEnd,-1))}${conf.has(j.id)?' · <span class="neg">пересечение</span>':''}${j.c.missing.length?' · <span class="neg">нет секций '+esc(j.c.missing.join(','))+'</span>':''}</small></div><div class="kb-t" style="width:${W}px">`+
+        (a?`<div class="kb-b asm ${dg} ${cf} ${sel}" data-drag="move" data-job="${j.id}" data-jg="${j.id}" style="${k};left:${a[0]}px;width:${a[1]}px" title="Монтаж крана ${dru(j.asmStart)} — ${dru(kbAdd(j.c.ready,-1))} (${j.asmDays} дн)"></div>`:'')+
+        (m?`<div class="kb-b mon ${dg} ${cf} ${sel}" data-drag="move" data-job="${j.id}" data-jg="${j.id}" data-jm="${j.id}" style="${k};left:${m[0]}px;width:${m[1]}px" title="${esc(n)} ${j.sections.join(',')}: монтаж ${dru(j.c.ready)} — ${dru(kbAdd(j.c.mEnd,-1))}, ${fmt(j.c.blocks)} бл, ${fmt(j.c.perDay,1)} бл/раб. день">${m[1]>70?`${j.c.cal} дн · ${fmt(j.c.perDay,1)} бл/дн`:''}${canEdit?`<span class="rh" data-drag="resize" data-job="${j.id}" title="Потяните, чтобы изменить длительность"></span>`:''}</div>`:'')+
+        (d?`<div class="kb-b dis ${cf} ${sel}" data-jg="${j.id}" data-jd="${j.id}" style="${k};left:${d[0]}px;width:${d[1]}px" title="Демонтаж ${dru(j.c.mEnd)} — ${dru(kbAdd(j.c.dEnd,-1))}"></div>`:'')+`</div></div>`})});
+  // overlay lines
+  let ov='';if(dw>=6){for(let i=0;i<days;i++){const d=kbAdd(P.from,i);if(kbDow(d)===0)ov+=`<i class="sun" style="left:${i*dw}px;width:${dw}px"></i>`}}
+  months.forEach(m=>{if(m+'-01'>=P.from)ov+=`<i class="m" style="left:${X(m+'-01')}px"></i>`});if(today>=P.from&&today<=P.to)ov+=`<i class="today" style="left:${X(today)}px" title="Сегодня"></i>`;
+  const confList=[...conf.keys()].map(id=>all.find(j=>j.id===id)).filter(Boolean);
+  const overM=months.filter(m=>(prod[m]||0)>kbLimit(m));
+  return header('Движение кранов',`План башенных кранов по проектам и секциям, как в листе «КБ» · ${cranes.length} кранов · ${all.length} работ${canEdit?' · перетаскивайте полосы, чтобы сдвигать сроки':''}`,
+   `<input id="kbQ" placeholder="Проект" value="${esc(S.kbQ||'')}" style="width:140px" aria-label="Фильтр проекта"><div class="seg" id="kbZ">${[[4,'Квартал'],[8,'Месяц'],[16,'Дни']].map(([z,l])=>`<button data-z="${z}" class="${dw===z?'on':''}">${l}</button>`).join('')}</div>${canEdit?'<button class="pri" id="kbAddJob">Добавить работу крана</button>':''}${S.dl?'<button id="kbXls">Скачать (.xlsx)</button>':''}`)+
+  `${confList.length||overM.length?`<div class="banner">${confList.length?(()=>{const cs=[...new Set(confList.map(j=>j.crane))];return `<b>Пересечение:</b> ${cs.length>1?'краны '+cs.map(esc).join(', ')+' заняты':'кран '+esc(cs[0])+' занят'} двумя работами одновременно (${confList.map(j=>esc(j.project)+' '+esc(j.sections.join(','))).join('; ')}). `})():''}${overM.length?`<b>Превышение лимита производства:</b> ${overM.map(mLabel).join(', ')}.`:''}</div>`:''}
+  <div class="kb-legend"><span><i style="background:repeating-linear-gradient(135deg,var(--fg3) 0 2px,transparent 2px 4px);border:1px solid var(--fg3)"></i>монтаж / демонтаж крана</span><span><i style="background:var(--k0)"></i>монтаж блоков (цвет крана)</span><span><i style="background:repeating-linear-gradient(135deg,var(--idle) 0 3px,transparent 3px 6px);border:1px dashed var(--idle-fg)"></i>простой крана</span><span><i style="background:var(--wk)"></i>воскресенье</span><span><i style="background:var(--bad);width:3px"></i>сегодня</span></div>
+  <div class="kb-wrap" id="kbWrap"><div class="kb" id="kb" style="width:calc(var(--kbl) + ${W}px)"><div class="kb-ov" style="width:${W}px">${ov}</div>${h}${cr}${pr}</div></div>
+  <div class="grid g2">
+   <div class="panel"><h2>Простой кранов <small>свободные окна с сегодня, можно отдать другому проекту</small></h2><div class="tw"><table><thead><tr><th>Кран</th><th class="l">Свободен</th><th>Дней</th><th class="l">Затем</th><th></th></tr></thead><tbody>
+    ${cranes.flatMap(c=>kbIdle(all,c.name,today>P.from?today:P.from,P.to).map(g=>({c,g}))).sort((a,b)=>a.g.from<b.g.from?-1:1).map(({c,g})=>{const nx=all.filter(j=>j.crane===c.name&&j.asmStart>=g.to).sort((a,b)=>a.asmStart<b.asmStart?-1:1)[0];return `<tr><td><span class="kb-chip" style="--kc:${kbColor(c.name)}"><i></i>${esc(c.name)}</span></td><td class="l">${dru(g.from)} — ${g.to>=P.to?'конец плана':dru(kbAdd(g.to,-1))}</td><td><b>${g.days}</b></td><td class="l muted">${nx?esc(nx.project)+' '+esc(nx.sections.join(',')):'—'}</td><td>${canEdit?`<button class="ghost" data-idle="${esc(c.name)}|${g.from}|${g.to}">Назначить</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Простоев нет</td></tr>'}
+   </tbody></table></div></div>
+   <div class="panel"><h2>Краны на дату <small><input type="date" id="kbOn" value="${S.kbOn||today}" aria-label="Дата"></small></h2><div class="tw"><table><thead><tr><th>Кран</th><th class="l">Состояние</th><th class="l">Проект / секции</th><th class="l">До</th></tr></thead><tbody>
+    ${cranes.map(c=>{const on=S.kbOn||today;const j=all.find(x=>x.crane===c.name&&on>=x.asmStart&&on<x.c.dEnd);let st='<span class="pill bad">простой</span>',info='—',till='';
+      if(j){st=on<j.c.ready?'<span class="pill warn">монтаж крана</span>':on<j.c.mEnd?'<span class="pill good">монтаж блоков</span>':'<span class="pill warn">демонтаж</span>';info=esc(j.project)+' · '+esc(j.sections.join(','));till=dru(kbAdd(on<j.c.ready?j.c.ready:on<j.c.mEnd?j.c.mEnd:j.c.dEnd,-1))}
+      else{const nx=all.filter(x=>x.crane===c.name&&x.asmStart>on).sort((a,b)=>a.asmStart<b.asmStart?-1:1)[0];till=nx?dru(kbAdd(nx.asmStart,-1)):'без работы';info=nx?'далее '+esc(nx.project):'—'}
+      return `<tr><td><span class="kb-chip" style="--kc:${kbColor(c.name)}"><i></i>${esc(c.name)}</span></td><td class="l">${st}</td><td class="l">${info}</td><td class="l">${till}</td></tr>`}).join('')}
+   </tbody></table></div></div>
+  </div>
+  <div class="panel"><h2>Дни работы и простоя по месяцам <small>календарные дни: работа / простой (монтаж и демонтаж крана считаются работой)</small></h2><div class="tw"><table class="kb-mx"><thead><tr><th>Кран</th>${months.map(m=>`<th>${MSH[+m.slice(5)-1]} ${m.slice(2,4)}</th>`).join('')}</tr></thead><tbody>
+   ${cranes.map(c=>`<tr><td><span class="kb-chip" style="--kc:${kbColor(c.name)}"><i></i>${esc(c.name)}</span></td>${months.map(m=>{const x=kbCraneDays(all,c.name,m);return `<td class="${x.idle>=7?'idle':x.idle===0?'full':''}" title="Работа ${x.work} дн, простой ${x.idle} дн">${x.work}/${x.idle}</td>`}).join('')}</tr>`).join('')}
+   <tr class="sum"><td>Монтаж, бл.</td>${months.map(m=>`<td>${fmt(mon[m]||0)}</td>`).join('')}</tr>
+   <tr class="sum"><td>Производство, бл.</td>${months.map(m=>{const p=prod[m]||0,L=kbLimit(m);return `<td class="${p>L?'neg':''}">${fmt(p)}</td>`}).join('')}</tr>
+   <tr><td>Лимит завода</td>${months.map(m=>`<td>${canEdit?`<input type="number" data-lim="${m}" value="${kbLimit(m)}" style="width:64px" aria-label="Лимит ${mLabel(m)}">`:fmt(kbLimit(m))}</td>`).join('')}</tr>
+   </tbody></table></div><div class="note" style="margin-top:6px">Лимит по умолчанию — ОБ + СОБ + СБ из плана мощности завода 2026–2027. Красная ячейка — простой крана 7 дней и больше.</div></div>
+  <div class="grid g2">
+   <div class="panel"><h2>Парк кранов</h2><div class="tw"><table><thead><tr><th>Кран</th><th>Работ</th><th class="l">Первая / последняя</th><th></th></tr></thead><tbody>${cranes.map(c=>{const js=all.filter(j=>j.crane===c.name);return `<tr><td><span class="kb-chip" style="--kc:${kbColor(c.name)}"><i></i>${esc(c.name)}</span></td><td>${js.length}</td><td class="l">${js.length?dru(js.map(j=>j.asmStart).sort()[0])+' — '+dru(kbAdd(js.map(j=>j.c.dEnd).sort().slice(-1)[0],-1)):'—'}</td><td>${canEdit?`<button class="ghost" data-crdel="${esc(c.id)}">Убрать</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
+    ${canEdit?`<form id="kbCrForm" class="row-f" style="margin-top:10px"><label class="f">Номер крана<input id="kbCrName" required placeholder="752" style="width:120px"></label><button type="submit">Добавить кран</button></form>`:''}</div>
+   <div class="panel"><h2>Параметры расчёта</h2><div class="row-f">
+     <label class="f">Параллельно, дн. на этаж пары<input type="number" min="0" step="0.5" id="kbPar" value="${P.parDays}" ${canEdit?'':'disabled'}></label>
+     <label class="f">Последовательно, дн. на этаж<input type="number" min="0" step="0.5" id="kbSeq" value="${P.seqDays}" ${canEdit?'':'disabled'}></label>
+     <label class="f">Буфер производства, дн.<input type="number" min="0" id="kbBuf" value="${P.buffer}" ${canEdit?'':'disabled'}></label>
+     <label class="f">Режим крана<select id="kbReg" ${canEdit?'':'disabled'}>${['6/1','5/2','7/0'].map(r=>`<option ${P.regime===r?'selected':''}>${r}</option>`).join('')}</select></label>
+     <label class="f">План с<input type="date" id="kbFrom" value="${P.from}" ${canEdit?'':'disabled'}></label><label class="f">по<input type="date" id="kbTo" value="${P.to}" ${canEdit?'':'disabled'}></label>
+   </div><div class="note" style="margin-top:8px">Правило длительности: <b>параллельно</b> — секции работы берутся парами, этаж пары монтируется за ${P.parDays} дн. (по наибольшей этажности пары); <b>последовательно</b> — секция за секцией, этаж за ${P.seqDays} дн. Считаются рабочие дни крана (${esc(P.regime)}, без праздников). Работы из листа «КБ» сохраняют свою длительность, пока вы не переключите их на «по правилу».</div></div>
+  </div>`;
+};
+V.krany.after=function(){
+  const P=kbParams();const canEdit=S.canWrite&&S.db;
+  const wrap=$('#kbWrap');if(S.kbScroll!=null)wrap.scrollLeft=S.kbScroll;else{const t=kbDiff(P.from,kbToday())*(S.kbZoom||8)-200;wrap.scrollLeft=Math.max(0,t)}
+  wrap.onscroll=()=>{S.kbScroll=wrap.scrollLeft};
+  document.querySelectorAll('#kbZ button').forEach(b=>b.onclick=()=>{const old=S.kbZoom||8;S.kbZoom=+b.dataset.z;S.kbScroll=(wrap.scrollLeft)*S.kbZoom/old;render()});
+  const q=$('#kbQ');q.oninput=()=>{S.kbQ=q.value;clearTimeout(q.t);q.t=setTimeout(()=>{render();const e=$('#kbQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},300)};
+  document.querySelectorAll('[data-open]').forEach(e=>{if(!e.dataset.drag)e.onclick=()=>openJob(e.dataset.open)});
+  document.querySelectorAll('[data-idle]').forEach(e=>e.onclick=()=>{if(!canEdit){toast('Назначать краны могут пользователи с правом записи');return}const [c,f]=e.dataset.idle.split('|');openJob(null,{crane:c,asmStart:f})});
+  document.querySelectorAll('[data-kbproj]').forEach(e=>e.onclick=()=>openKbProject(e.dataset.kbproj));
+  const on=$('#kbOn');on.onchange=()=>{S.kbOn=on.value;render()};
+  const aj=$('#kbAddJob');if(aj)aj.onclick=()=>openJob(null,{});
+  const xl=$('#kbXls');if(xl)xl.onclick=async()=>{const all=kbAll();const aoa=[['Проект','Секции','Блоков','Кран','Тип монтажа','Монтаж крана','Готовность крана / монтаж блоков','Длительность, дн','Завершение монтажа / демонтаж','Окончание демонтажа','Блоков в раб. день','Примечание']].concat(all.sort((a,b)=>a.asmStart<b.asmStart?-1:1).map(j=>[j.project,j.sections.join(','),j.c.blocks,j.crane,j.mode==='parallel'?'параллельный':'последовательный',j.asmStart,j.c.ready,j.c.cal,j.c.mEnd,kbAdd(j.c.dEnd,-1),Math.round(j.c.perDay*10)/10,j.note||'']));await saveXlsx('КБ',aoa,'dvizhenie-kranov.xlsx')};
+  document.querySelectorAll('[data-lim]').forEach(i=>i.onchange=()=>kbSaveSettings({limits:Object.assign({},(S.kbo.settings||{}).limits||{},{[i.dataset.lim]:i.value===''?null:+i.value})}));
+  [['kbPar','parDays',1],['kbSeq','seqDays',1],['kbBuf','buffer',1],['kbReg','regime',0],['kbFrom','from',0],['kbTo','to',0]].forEach(([id,k,n])=>{const e=$('#'+id);if(e)e.onchange=()=>{if(e.value==='')return;if((k==='from'||k==='to')&&(kbDiff(k==='from'?e.value:P.from,k==='to'?e.value:P.to)<30||kbDiff(k==='from'?e.value:P.from,k==='to'?e.value:P.to)>1500)){toast('Период плана должен быть от 30 дней до 4 лет');return}S.kbScroll=null;kbSaveSettings({[k]:n?+e.value:e.value})}});
+  const cf=$('#kbCrForm');if(cf)cf.onsubmit=async e=>{e.preventDefault();const n=$('#kbCrName').value.trim();if(!n)return;if(kbCranes().some(c=>c.name===n)){toast('Кран '+n+' уже есть');return}const id=n.replace(/[^A-Za-z0-9_\-.]/g,'_')||('c'+Date.now());const used=new Set(kbCranes().map((c,i)=>c.color!=null?c.color:i));let col=0;while(used.has(col)&&col<7)col++;await kbSaveDoc('cranes',id,{id,name:n,color:col});toast('Кран '+n+' добавлен')};
+  document.querySelectorAll('[data-crdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.crdel;const c=kbCranes().find(x=>x.id===id);const n=kbJobs().filter(j=>j.crane===c.name).length;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=n?`Есть ${n} работ. Убрать всё равно?`:'Точно убрать?';return}
+    if(S.base.kb.cranes.some(x=>x.id===id))await kbSaveDoc('cranes',id,{id,name:c.name,deleted:true});else await kbDelDoc('cranes',id);toast('Кран '+c.name+' убран из парка')});
+  // drag
+  if(!canEdit)document.querySelectorAll('[data-job]').forEach(e=>e.onclick=()=>openJob(e.dataset.job));
+  const kb=$('#kb');if(!canEdit||!kb)return;const dw=S.kbZoom||8;let st=null;
+  kb.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-drag]');if(!t||e.button!==0)return;const id=t.dataset.job;const j=kbJobs().find(x=>x.id===id);if(!j)return;e.preventDefault();e.stopPropagation();
+    st={id,mode:t.dataset.drag,x:e.clientX,j,c:kbCompute(j),moved:0,els:[...kb.querySelectorAll(`[data-jg="${CSS.escape(id)}"]`)],mon:kb.querySelector(`[data-jm="${CSS.escape(id)}"]`),dis:kb.querySelector(`[data-jd="${CSS.escape(id)}"]`)};
+    st.w0=st.mon?st.mon.offsetWidth:0;try{kb.setPointerCapture(e.pointerId)}catch(_){} });
+  kb.addEventListener('pointermove',e=>{if(!st)return;const dd=Math.round((e.clientX-st.x)/dw);st.moved=Math.max(st.moved,Math.abs(e.clientX-st.x));st.dd=dd;
+    if(st.mode==='move')st.els.forEach(el=>el.style.transform=`translateX(${dd*dw}px)`);
+    else{const nw=Math.max(dw,st.w0+dd*dw);if(st.mon)st.mon.style.width=nw+'px';if(st.dis)st.dis.style.transform=`translateX(${nw-st.w0}px)`}});
+  const end=async e=>{if(!st)return;const s=st;st=null;try{kb.releasePointerCapture(e.pointerId)}catch(_){}
+    if(s.moved<4||!s.dd){s.els.forEach(el=>el.style.transform='');if(s.mon)s.mon.style.width=s.w0+'px';if(s.dis)s.dis.style.transform='';if(s.moved<4){S.kbSel=s.id;openJob(s.id)}return}
+    const j=Object.assign({},s.j);if(s.mode==='move'){j.asmStart=kbAdd(j.asmStart,s.dd)}else{j.durManual=Math.max(1,s.c.cal+s.dd)}
+    S.kbSel=j.id;await kbSaveJob(j);toast(s.mode==='move'?`${j.project} ${j.sections.join(',')}: сдвинуто на ${s.dd>0?'+':''}${s.dd} дн`:`Длительность монтажа: ${j.durManual} дн`)};
+  kb.addEventListener('pointerup',end);kb.addEventListener('pointercancel',e=>{if(st){st.els.forEach(el=>el.style.transform='');st=null;render()}});
+};
+async function kbSaveDoc(col,id,doc){const key={craneJobs:'jobs',cranes:'cranes',craneProjects:'projects'}[col];doc=Object.assign({},doc,{by:S.uid||'',at:new Date().toISOString()});S.kbo[key][id]=doc;render();try{await S.db.doc(col+'/'+id).set(doc)}catch(e){dbErr(e)}}
+async function kbDelDoc(col,id){const key={craneJobs:'jobs',cranes:'cranes',craneProjects:'projects'}[col];delete S.kbo[key][id];render();try{await S.db.doc(col+'/'+id).delete()}catch(e){dbErr(e)}}
+async function kbSaveJob(j){const doc={id:j.id,project:j.project,sections:j.sections,crane:j.crane,mode:j.mode,asmStart:j.asmStart,asmDays:+j.asmDays||0,durManual:j.durManual==null||j.durManual===''?null:+j.durManual,disDays:+j.disDays||0,blocks:j.blocks==null||j.blocks===''?null:+j.blocks,note:j.note||''};await kbSaveDoc('craneJobs',j.id,doc)}
+async function kbSaveSettings(patch){const cur=Object.assign({},S.kbo.settings||{},patch);S.kbo.settings=cur;render();if(!S.db)return;try{await S.db.doc('craneSettings/main').set(Object.assign({},cur,{by:S.uid||'',at:new Date().toISOString()}))}catch(e){dbErr(e)}}
+
+function openJob(id,preset){
+  const canEdit=S.canWrite&&S.db;const isNew=!id;const P=kbParams();
+  const base=isNew?Object.assign({id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),project:'',sections:[],crane:(kbCranes()[0]||{}).name||'',mode:'parallel',asmStart:kbToday(),asmDays:P.asmDays||7,durManual:null,disDays:P.disDays||7,note:''},preset||{}):kbJobs().find(j=>j.id===id);
+  if(!base)return;const j=JSON.parse(JSON.stringify(base));const dis=canEdit?'':'disabled';
+  const names=kbProjectNames();
+  const draw=()=>{const pj=j.project?kbProj(j.project):{sections:{}};const secs=[...new Set([...Object.keys(pj.sections),...j.sections])].sort(secSort);const c=j.project&&j.sections.length?kbCompute(j,P):null;
+    const others=kbAll().filter(x=>x.crane===j.crane&&x.id!==j.id);const clash=c?others.filter(x=>j.asmStart<x.c.dEnd&&x.asmStart<c.dEnd):[];
+    const otherSec=kbJobs().filter(x=>x.project===j.project&&x.id!==j.id).flatMap(x=>x.sections.map(s=>[s,x.crane]));
+    $('#jobBody').innerHTML=`
+    <div class="panel"><h2>Что монтирует кран</h2><div class="grid g2">
+     <label class="f">Проект<select id="jbProj" ${dis}><option value="">— выберите —</option>${names.map(n=>`<option ${n===j.project?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+     <label class="f">Кран<select id="jbCrane" ${dis}>${kbCranes().map(c=>`<option ${c.name===j.crane?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+     <div class="f" style="margin-top:12px"><span>Секции под этим краном</span><div class="row-f" style="gap:6px">${secs.map(s=>{const inf=pj.sections[s];const busy=otherSec.find(x=>x[0]===s);return `<label class="kb-chip" style="cursor:pointer;padding:4px 8px;${j.sections.includes(s)?'border-color:var(--accent);background:var(--accent-soft)':''}"><input type="checkbox" data-sec="${s}" ${j.sections.includes(s)?'checked':''} ${dis}> ${s}${inf?` <span class="muted">${inf.floors||'?'} эт · ${inf.blocks} бл</span>`:' <span class="neg">нет в справочнике</span>'}${busy?` <span class="muted">(кран ${esc(busy[1])})</span>`:''}</label>`}).join('')||'<span class="muted">Выберите проект. Секции берутся из «Спр. блоков»; добавить новые можно в карточке проекта.</span>'}</div></div>
+     <div class="f" style="margin-top:12px"><span>Тип монтажа</span><div class="seg" id="jbMode">${[['parallel','∥ Параллельный'],['sequential','→ Последовательный']].map(([k,l])=>`<button type="button" data-m="${k}" class="${j.mode===k?'on':''}" ${dis}>${l}</button>`).join('')}</div><span class="note">${j.mode==='parallel'?`Секции парами, этаж пары — ${P.parDays} дн.`:`Секция за секцией, этаж — ${P.seqDays} дн.`}</span></div>
+    </div>
+    <div class="panel"><h2>Сроки</h2><div class="row-f">
+     <label class="f">Монтаж крана с<input type="date" id="jbAsm" value="${j.asmStart}" ${dis}></label>
+     <label class="f">Дней на монтаж крана<input type="number" min="0" id="jbAsmD" value="${j.asmDays}" ${dis}></label>
+     <label class="f">Дней на демонтаж<input type="number" min="0" id="jbDisD" value="${j.disDays}" ${dis}></label></div>
+     <div class="f" style="margin-top:12px"><span>Длительность монтажа блоков</span><div class="row-f" style="align-items:center">
+      <label class="kb-chip" style="padding:5px 8px;cursor:pointer"><input type="radio" name="jbDur" value="rule" ${j.durManual==null?'checked':''} ${dis}> по правилу${c?`: ${c.ruleW} раб. дн → ${c.ruleCal} кал. дн`:''}</label>
+      <label class="kb-chip" style="padding:5px 8px;cursor:pointer"><input type="radio" name="jbDur" value="man" ${j.durManual!=null?'checked':''} ${dis}> вручную</label>
+      <input type="number" min="1" id="jbDurN" value="${j.durManual??(c?c.cal:'')}" style="width:80px" ${j.durManual==null||!canEdit?'disabled':''} aria-label="Длительность, календарных дней"><span class="note">календ. дней</span></div></div>
+     ${c?`<div class="dl" style="margin-top:14px"><dt>Монтаж крана</dt><dd>${dru(j.asmStart)} — ${dru(kbAdd(c.ready,-1))}</dd><dt>Монтаж блоков</dt><dd><b>${dru(c.ready)} — ${dru(kbAdd(c.mEnd,-1))}</b> · ${c.cal} кал. дн, ${c.wd} раб. дн</dd><dt>Демонтаж крана</dt><dd>${+j.disDays?dru(c.mEnd)+' — '+dru(kbAdd(c.dEnd,-1)):'без демонтажа'}</dd><dt>Кран свободен с</dt><dd>${dru(c.dEnd)}</dd><dt>Блоков</dt><dd>${fmt(c.blocks)} · ${fmt(c.perDay,1)} бл. в рабочий день</dd>
+       <dt>Окончание секций</dt><dd>${j.sections.map(s=>`${s}: ${dru(c.fin[s])}`).join(' · ')}</dd></div>`:''}
+     ${clash.length?`<div class="banner" style="margin-top:12px">Кран ${esc(j.crane)} в это время занят: ${clash.map(x=>`${esc(x.project)} ${esc(x.sections.join(','))} (${dru(x.asmStart)} — ${dru(kbAdd(x.c.dEnd,-1))})`).join('; ')}. <button type="button" class="ghost" id="jbAfter">Поставить после</button></div>`:''}
+    </div>
+    <div class="panel"><label class="f">Примечание<input id="jbNote" value="${esc(j.note||'')}" ${dis} placeholder="Ждём фундамент S3, перенос на 2 недели"></label></div>
+    ${j.project?`<div class="panel"><h2>Схема проекта <small>секции окрашены цветом крана</small></h2>${kbPicSvg(j.project,22,kbAll().filter(x=>x.id!==j.id).concat(c?[Object.assign({},j,{c})]:[]))}<div style="margin-top:8px"><button type="button" class="ghost" id="jbPic">Изменить секции и схему</button></div></div>`:''}`;
+    const bind=(sel,fn,ev='onchange')=>{const e=$(sel);if(e)e[ev]=fn};
+    bind('#jbProj',e=>{j.project=e.target.value;j.sections=[];draw()});bind('#jbCrane',e=>{j.crane=e.target.value;draw()});
+    document.querySelectorAll('[data-sec]').forEach(cb=>cb.onchange=()=>{const s=cb.dataset.sec;j.sections=cb.checked?[...j.sections,s].sort(secSort):j.sections.filter(x=>x!==s);draw()});
+    document.querySelectorAll('#jbMode button').forEach(b=>b.onclick=()=>{j.mode=b.dataset.m;draw()});
+    bind('#jbAsm',e=>{if(e.target.value){j.asmStart=e.target.value;draw()}});bind('#jbAsmD',e=>{j.asmDays=+e.target.value||0;draw()});bind('#jbDisD',e=>{j.disDays=+e.target.value||0;draw()});
+    document.querySelectorAll('[name=jbDur]').forEach(r=>r.onchange=()=>{if(r.value==='rule')j.durManual=null;else j.durManual=c?c.cal:30;draw()});
+    bind('#jbDurN',e=>{j.durManual=Math.max(1,+e.target.value||1);draw()});bind('#jbNote',e=>{j.note=e.target.value},'oninput');
+    bind('#jbAfter',()=>{const last=clash.map(x=>x.c.dEnd).sort().slice(-1)[0];j.asmStart=last;draw()},'onclick');
+    bind('#jbPic',()=>{const pn=j.project;close();openKbProject(pn)},'onclick');
+  };
+  $('#drawerRoot').innerHTML=`<div class="drawer-bg" id="dBg"></div><aside class="drawer" role="dialog" aria-label="Работа крана"><div class="head"><div><h1>${isNew?'Новая работа крана':esc(j.project)+' · '+esc(j.sections.join(','))}</h1><p>${isNew?'Назначьте кран на секции проекта':esc(j.note||'')}</p></div><button id="dClose">Закрыть</button></div><div id="jobBody" class="stack"></div>
+   ${canEdit?`<div class="row-f"><button class="pri" id="jbSave">Сохранить</button>${!isNew?'<button id="jbDup">Дублировать</button><button class="ghost" id="jbDel">Удалить работу</button>':''}</div>`:'<div class="note">Изменять план кранов могут пользователи с правом записи.</div>'}</aside>`;
+  const close=()=>{$('#drawerRoot').innerHTML=''};$('#dBg').onclick=close;$('#dClose').onclick=close;draw();
+  const sv=$('#jbSave');if(sv)sv.onclick=async()=>{if(!j.project){toast('Выберите проект');return}if(!j.sections.length){toast('Отметьте хотя бы одну секцию');return}if(!j.crane){toast('Выберите кран');return}close();S.kbSel=j.id;await kbSaveJob(j);toast('План крана сохранён: '+j.project+' '+j.sections.join(','))};
+  const dp=$('#jbDup');if(dp)dp.onclick=()=>{const c=kbCompute(j);close();openJob(null,Object.assign({},j,{id:undefined,sections:[],asmStart:c.dEnd,note:''}))};
+  const dl=$('#jbDel');if(dl)dl.onclick=async()=>{if(dl.dataset.c!=='1'){dl.dataset.c='1';dl.textContent='Нажмите ещё раз — удалить';return}close();if(S.base.kb.jobs.some(x=>x.id===j.id))await kbSaveDoc('craneJobs',j.id,{id:j.id,deleted:true});else await kbDelDoc('craneJobs',j.id);toast('Работа крана удалена')};
+}
+
+function openKbProject(name){
+  const canEdit=S.canWrite&&S.db;const dis=canEdit?'':'disabled';const pj=kbProj(name);const all=kbAll();
+  const secs=JSON.parse(JSON.stringify(pj.sections));let lay=JSON.parse(JSON.stringify(pj.layout||kbAutoLayout(name,all)));
+  const GW=12,GH=7;let tool='sec',toolSec=Object.keys(secs).sort(secSort)[0]||'S1',toolCrane=(kbCranes()[0]||{}).name||'';
+  const js=all.filter(j=>j.project===name);const secCrane={};js.forEach(j=>j.sections.forEach(s=>secCrane[s]=j.crane));
+  // normalise layout into grid offset
+  const norm=()=>{const xs=[...lay.cells.map(c=>c[0]),...lay.cranes.map(c=>c[0])],ys=[...lay.cells.map(c=>c[1]),...lay.cranes.map(c=>c[1])];if(!xs.length)return;const dx=1-Math.min(...xs),dy=2-Math.min(...ys);lay.cells.forEach(c=>{c[0]+=dx;c[1]+=dy});lay.cranes.forEach(c=>{c[0]+=dx;c[1]+=dy})};norm();
+  const preset=k=>{const ss=Object.keys(secs).sort(secSort).slice(0,Math.max(4,0));const s4=[0,1,2,3].map(i=>ss[i]||('S'+(i+1)));
+    if(k==='line'){lay={cells:s4.map((s,i)=>[1+i,2,s]),cranes:[]};}
+    else if(k==='corner'){lay={cells:[[1,2,s4[0]],[2,2,s4[1]],[3,2,s4[2]],[3,3,s4[3]]],cranes:[]}}
+    else if(k==='pi'){lay={cells:[[1,3,s4[0]],[1,2,s4[1]],[2,2,s4[2]],[3,2,s4[3]],[3,3,ss[4]||'S5']].slice(0,Math.max(4,Math.min(5,ss.length))),cranes:[]}}
+    else lay=kbAutoLayout(name,all);
+    // place cranes by jobs
+    if(k!=='auto')js.forEach(j=>{const cs=lay.cells.filter(c=>j.sections.includes(c[2]));if(!cs.length)return;const x=Math.round(cs.reduce((a,c)=>a+c[0],0)/cs.length),y=Math.max(...cs.map(c=>c[1]))+1;if(!lay.cranes.some(c=>c[2]===j.crane))lay.cranes.push([x,y,j.crane])});
+    norm();};
+  const draw=()=>{const bl=Object.values(secs).reduce((a,s)=>a+(+s.blocks||0),0);
+    $('#kbpBody').innerHTML=`
+    <div class="panel"><h2>Секции <small>${Object.keys(secs).length} секц. · ${fmt(bl)} блоков</small></h2><div class="tw"><table class="entry"><thead><tr><th>Секция</th><th>Этажей</th><th>Блоков</th><th class="l">Кран</th><th></th></tr></thead><tbody>
+     ${Object.keys(secs).sort(secSort).map(s=>`<tr><td><b>${s}</b></td><td><input type="number" min="1" data-fl="${s}" value="${secs[s].floors??''}" ${dis} aria-label="Этажей ${s}"></td><td><input type="number" min="0" data-bl="${s}" value="${secs[s].blocks??''}" ${dis} aria-label="Блоков ${s}"></td><td class="l">${secCrane[s]?`<span class="kb-chip" style="--kc:${kbColor(secCrane[s])}"><i></i>${esc(secCrane[s])}</span>`:'<span class="muted">не назначен</span>'}</td><td>${canEdit?`<button type="button" class="ghost" data-rm="${s}">Убрать</button>`:''}</td></tr>`).join('')}
+    </tbody></table></div>${canEdit?`<div class="row-f" style="margin-top:10px"><label class="f">Новая секция<input id="kbpNew" placeholder="S8" style="width:90px"></label><label class="f">Этажей<input type="number" id="kbpNewF" style="width:80px"></label><label class="f">Блоков<input type="number" id="kbpNewB" style="width:90px"></label><button type="button" id="kbpAdd">Добавить секцию</button></div>`:''}</div>
+    <div class="panel"><h2>Схема блокировки и кранов <small>нажимайте клетки, чтобы рисовать</small></h2>
+     ${canEdit?`<div class="row-f" style="margin-bottom:10px"><div class="seg" id="kbpTool">${[['sec','Секция'],['crane','Кран'],['erase','Стереть']].map(([k,l])=>`<button type="button" data-t="${k}" class="${tool===k?'on':''}">${l}</button>`).join('')}</div>
+      ${tool==='sec'?`<select id="kbpSec" aria-label="Секция">${Object.keys(secs).sort(secSort).map(s=>`<option ${s===toolSec?'selected':''}>${s}</option>`).join('')}</select>`:''}${tool==='crane'?`<select id="kbpCr" aria-label="Кран">${kbCranes().map(c=>`<option ${c.name===toolCrane?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}
+      <span class="note">Шаблоны:</span><button type="button" class="ghost" data-pre="line">4 прямые</button><button type="button" class="ghost" data-pre="corner">4 угловые</button><button type="button" class="ghost" data-pre="pi">П-образная</button><button type="button" class="ghost" data-pre="auto">По секциям</button><button type="button" class="ghost" data-pre="clear">Очистить</button></div>`:''}
+     <div class="row-f" style="align-items:flex-start;gap:20px"><div class="kb-grid" style="grid-template-columns:repeat(${GW},30px)">${Array.from({length:GW*GH},(_,i)=>{const x=i%GW,y=Math.floor(i/GW);const s=lay.cells.find(c=>c[0]===x&&c[1]===y),k=lay.cranes.find(c=>c[0]===x&&c[1]===y);
+       return s?`<button type="button" class="s" data-xy="${x},${y}" style="--kc:${secCrane[s[2]]?kbColor(secCrane[s[2]]):'var(--fg3)'}" title="${esc(s[2])}">${esc(s[2])}</button>`:k?`<button type="button" class="c" data-xy="${x},${y}" style="--kc:${kbColor(k[2])}" title="Кран ${esc(k[2])}">${esc(k[2])}</button>`:`<button type="button" data-xy="${x},${y}" aria-label="Клетка ${x+1},${y+1}"></button>`}).join('')}</div>
+      <div class="stack"><div class="note">Так схема выглядит в графике:</div>${kbPicSvg(name,10,all,lay)}<div class="note" style="max-width:28ch">Квадрат — секция (цвет её крана), кружок — место крана.</div></div></div>
+    </div>`;
+    document.querySelectorAll('[data-fl]').forEach(i=>i.onchange=()=>{secs[i.dataset.fl].floors=i.value===''?null:+i.value});
+    document.querySelectorAll('[data-bl]').forEach(i=>i.onchange=()=>{secs[i.dataset.bl].blocks=i.value===''?0:+i.value;draw()});
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{delete secs[b.dataset.rm];lay.cells=lay.cells.filter(c=>c[2]!==b.dataset.rm);draw()});
+    const ad=$('#kbpAdd');if(ad)ad.onclick=()=>{let s=$('#kbpNew').value.trim().toUpperCase();if(/^\d+$/.test(s))s='S'+s;if(!/^S\d+$/.test(s)){toast('Название секции вида S8');return}secs[s]={floors:+$('#kbpNewF').value||null,blocks:+$('#kbpNewB').value||0};toolSec=s;draw()};
+    document.querySelectorAll('#kbpTool button').forEach(b=>b.onclick=()=>{tool=b.dataset.t;draw()});
+    const ss=$('#kbpSec');if(ss)ss.onchange=()=>toolSec=ss.value;const sc=$('#kbpCr');if(sc)sc.onchange=()=>toolCrane=sc.value;
+    document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{if(b.dataset.pre==='clear')lay={cells:[],cranes:[]};else preset(b.dataset.pre);draw()});
+    if(canEdit)document.querySelectorAll('[data-xy]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.xy.split(',').map(Number);lay.cells=lay.cells.filter(c=>!(c[0]===x&&c[1]===y));lay.cranes=lay.cranes.filter(c=>!(c[0]===x&&c[1]===y));
+      if(tool==='sec'&&toolSec){lay.cells=lay.cells.filter(c=>c[2]!==toolSec);lay.cells.push([x,y,toolSec]);const keys=Object.keys(secs).sort(secSort);const i=keys.indexOf(toolSec);if(i>=0&&keys[i+1])toolSec=keys[i+1]}
+      else if(tool==='crane'&&toolCrane)lay.cranes.push([x,y,toolCrane]);draw()});
+  };
+  $('#drawerRoot').innerHTML=`<div class="drawer-bg" id="dBg"></div><aside class="drawer" role="dialog" aria-label="Секции проекта"><div class="head"><div><h1>${esc(name)}</h1><p>Секции, этажность и схема расположения кранов</p></div><button id="dClose">Закрыть</button></div><div id="kbpBody" class="stack"></div>
+   ${canEdit?`<div class="row-f"><button class="pri" id="kbpSave">Сохранить</button><button id="kbpJob">Добавить работу крана</button>${S.kbo.projects[refId(name)]?'<button class="ghost" id="kbpReset">Вернуть данные Excel</button>':''}</div>`:''}</aside>`;
+  const close=()=>{$('#drawerRoot').innerHTML=''};$('#dBg').onclick=close;$('#dClose').onclick=close;draw();
+  const sv=$('#kbpSave');if(sv)sv.onclick=async()=>{const b=S.base.kb.projects[name]||{sections:{}};const removed=Object.keys(b.sections||{}).filter(s=>!secs[s]);close();await kbSaveDoc('craneProjects',refId(name),{name,sections:secs,removed,layout:lay});toast('Секции и схема сохранены: '+name)};
+  const jb=$('#kbpJob');if(jb)jb.onclick=()=>{close();openJob(null,{project:name})};
+  const rs=$('#kbpReset');if(rs)rs.onclick=async()=>{if(rs.dataset.c!=='1'){rs.dataset.c='1';rs.textContent='Нажмите ещё раз';return}close();await kbDelDoc('craneProjects',refId(name));toast('Секции '+name+' возвращены к данным Excel')};
+}
+
+V.grafik=function(){
+  const sch=S.base.schedule,items=sch.items,P=sch.params;
+  const start=pd('2026-08-01'),end=pd('2028-01-01');const span=end-start;const x=ds=>Math.max(0,Math.min(100,(pd(ds)-start)/span*100));
+  const ms=[];const d=new Date(start);while(d<end){ms.push(ymd(d));d.setMonth(d.getMonth()+1)}
+  const today=S.base.today;
+  const cr=[...new Set(items.map(i=>i.crane))];
+  return header('График и загрузка завода',`Согласованный план от ${dru(P.date)} · ${esc(P.scenario)} · ${fmt(P.cranes)} кранов в пуле`,'')+
+  `<div class="grid g3">
+    <div class="kpi"><div class="lbl">Годовая мощность</div><div class="v">${fmt(P.capacity)}</div><div class="sub"><span>ОБ + ОСБ + ССБ</span><span>порог контроля ${fmt(P.threshold*100)}%</span></div></div>
+    <div class="kpi"><div class="lbl">Макс. загрузка</div><div class="v">${fmt(P.maxLoad*100,1)}%</div><div class="sub"><span>буфер производства ${fmt(P.buffer)} дн.</span>${P.maxLoad>P.threshold?'<span class="pill warn">выше порога</span>':'<span class="pill good">в норме</span>'}</div></div>
+    <div class="kpi"><div class="lbl">Краны</div><div class="v">${fmt(P.craneRate)} <small>блок/дн.</small></div><div class="sub"><span>монтаж крана ${fmt(P.craneUp)} дн.</span><span>демонтаж ${fmt(P.craneDown)} дн.</span></div></div>
+  </div>
+  <div class="panel"><h2>Загрузка завода и монтажа <small>шт. в месяц по проектам</small></h2><div class="legend"><span><i style="background:var(--c-ob)"></i>производство</span><span><i style="background:var(--c-sob)"></i>монтаж</span><span><i style="background:var(--bad)"></i>мощность / мес.</span><span><i style="background:var(--warn)"></i>порог ${fmt(P.threshold*100)}%</span></div><div class="chart"><canvas id="cLoad"></canvas></div></div>
+  <div class="panel"><h2>Диаграмма проектов <small>верхняя полоса — производство, нижняя — монтаж; красная линия — сегодня</small></h2>
+   <div class="tw"><div class="gantt">
+    <div class="mh"><div class="nm muted">Проект · кран</div><div class="ms">${ms.map(m=>`<span style="left:${x(m)}%">${MSH[+m.slice(5,7)-1]}${m.slice(5,7)==='01'?' '+m.slice(0,4):''}</span>`).join('')}</div></div>
+    ${items.map(i=>`<div class="row click" data-proj="${esc(i.project)}" style="cursor:pointer"><div class="nm"><b>${esc(i.project)}</b><small>кран ${esc(i.crane)} · ${fmt(i.blocks)} бл. · ${esc(i.sections||'')}</small></div><div class="tl">${ms.map(m=>`<div class="grid-l" style="left:${x(m)}%"></div>`).join('')}<div class="today" style="left:${x(today)}%"></div>
+      ${i.prodStart&&i.prodEnd?`<div class="b p" style="left:${x(i.prodStart)}%;width:${Math.max(.4,x(i.prodEnd)-x(i.prodStart))}%" title="Производство ${dru(i.prodStart)} — ${dru(i.prodEnd)}"></div>`:''}
+      ${i.mountStart&&i.mountEnd?`<div class="b m" style="left:${x(i.mountStart)}%;width:${Math.max(.4,x(i.mountEnd)-x(i.mountStart))}%" title="Монтаж ${dru(i.mountStart)} — ${dru(i.mountEnd)}"></div>`:''}</div></div>`).join('')}
+   </div></div></div>
+  <div class="panel"><h2>Переходы кранов</h2><div class="tw"><table><thead><tr><th>Кран</th><th class="l">Последовательность проектов</th></tr></thead><tbody>${cr.map(c=>`<tr><td><b>${esc(c)}</b></td><td class="l">${items.filter(i=>i.crane===c).map(i=>`${esc(i.project)} <span class="muted">(${dru(i.craneUp).slice(0,5)}.${i.craneUp?.slice(2,4)}–${dru(i.craneDown).slice(0,5)}.${i.craneDown?.slice(2,4)})</span>`).join(' → ')}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+V.grafik.after=function(){
+  const sch=S.base.schedule;const P=sch.params;const cap=P.capacity/12;
+  mkChart($('#cLoad'),{type:'bar',data:{labels:sch.months.map(m=>MSH[+m.slice(5)-1]+' '+m.slice(2,4)),datasets:[
+    {label:'Производство',data:sch.months.map((m,i)=>sch.items.reduce((s,it)=>s+(it.prod[i]||0),0)),backgroundColor:css('--c-ob'),borderRadius:2},
+    {label:'Монтаж',data:sch.months.map((m,i)=>sch.items.reduce((s,it)=>s+(it.mount[i]||0),0)),backgroundColor:css('--c-sob'),borderRadius:2},
+    {type:'line',label:'Мощность',data:sch.months.map(()=>cap),borderColor:css('--bad'),pointRadius:0,borderWidth:1.5},
+    {type:'line',label:'Порог',data:sch.months.map(()=>cap*P.threshold),borderColor:css('--warn'),borderDash:[4,3],pointRadius:0,borderWidth:1.5}]}});
+  document.querySelectorAll('[data-proj]').forEach(r=>r.onclick=()=>openProject(r.dataset.proj));
+};
+
+V.otgruzka=function(){
+  const ld=lastDataDate();const mk=S.month||ld.slice(0,7);
+  const shipM={},mountM={};
+  const addM=(src,o,man)=>{Object.entries(src).forEach(([d,v])=>{const m=d.slice(0,7);Object.values(v).forEach(n=>o[m]=(o[m]||0)+(+n||0))})};
+  const shipAll=Object.assign({},S.base.shipments,...Object.entries(S.ship).map(([d,v])=>({[d]:v.rows})));
+  const mountAll=Object.assign({},S.base.montage,...Object.entries(S.mount).map(([d,v])=>({[d]:v.rows})));
+  addM(shipAll,shipM);addM(mountAll,mountM);
+  const MM=S.base.montageMonthly;const months=[...Array(12)].map((_,i)=>'2026-'+String(i+1).padStart(2,'0'));
+  const projs=[...new Set(Object.entries(shipAll).filter(([d])=>d.startsWith(mk)).flatMap(([d,v])=>Object.keys(v)).concat(Object.entries(mountAll).filter(([d])=>d.startsWith(mk)).flatMap(([d,v])=>Object.keys(v))))].sort();
+  const days=[];const d=pd(mk+'-01');while(ymd(d).startsWith(mk)){days.push(ymd(d));d.setDate(d.getDate()+1)}
+  const canEdit=S.canWrite&&S.db;const sel=S.shipDay||ld;
+  const sr=(shipAll[sel]||{}),mr=(mountAll[sel]||{});
+  const ep=[...new Set([...Object.keys(sr),...Object.keys(mr),...activeProjects()])].sort();
+  return header('Отгрузка и монтаж',`Вывоз блоков на объекты и монтаж СМУ · ${mLabel(mk)}`,monthSelect('mSel',mk,months))+
+  `<div class="grid g2">
+   <div class="panel"><h2>Монтаж 2026 по месяцам <small>план и факт СМУ</small></h2><div class="legend"><span><i style="background:var(--line)"></i>план</span><span><i style="background:var(--c-sob)"></i>факт (по дням)</span><span><i style="background:var(--c-sb)"></i>отгрузка</span></div><div class="chart"><canvas id="cMM"></canvas></div></div>
+   <div class="panel"><h2>Ввод за сутки <small>${dru(sel)}</small></h2>
+    ${canEdit?`<div class="row-f" style="margin-bottom:10px"><label class="f">Дата<input type="date" id="shDay" value="${sel}"></label></div>
+     <div class="tw"><table class="entry"><thead><tr><th>Проект</th><th>Отгружено</th><th>Смонтировано</th></tr></thead><tbody>${ep.map(p=>`<tr><td>${esc(p)}</td><td><input type="number" min="0" data-sh="${esc(p)}" value="${sr[p]||''}" aria-label="Отгрузка ${esc(p)}"></td><td><input type="number" min="0" data-mo="${esc(p)}" value="${mr[p]||''}" aria-label="Монтаж ${esc(p)}"></td></tr>`).join('')}</tbody></table></div>
+     <div class="row-f" style="margin-top:10px"><button class="pri" id="shSave">Сохранить</button><span class="note">Записи сохраняются в общую базу отдела.</span></div>`:`<div class="empty">Ввод доступен пользователям с правом записи.</div>`}
+   </div></div>
+  <div class="panel"><h2>По дням, ${mLabel(mk)} <small>О — отгружено, М — смонтировано</small></h2><div class="tw"><table><thead><tr><th>Проект</th>${days.map(x=>`<th>${+x.slice(8)}</th>`).join('')}<th>Итого</th></tr></thead><tbody>
+  ${projs.map(p=>{let so=0,sm=0;return `<tr><td>${esc(p)}</td>${days.map(x=>{const a=(shipAll[x]||{})[p]||0,b=(mountAll[x]||{})[p]||0;so+=a;sm+=b;return `<td>${a?`<span style="color:var(--c-sb)">${a}</span>`:''}${a&&b?'<br>':''}${b?`<span style="color:var(--c-sob)">${b}</span>`:''}</td>`}).join('')}<td><span style="color:var(--c-sb)">О ${so}</span><br><span style="color:var(--c-sob)">М ${sm}</span></td></tr>`}).join('')||`<tr><td colspan="${days.length+2}" class="muted">Нет записей за месяц</td></tr>`}
+  </tbody></table></div></div>`;
+};
+V.otgruzka.after=function(){
+  $('#mSel').onchange=e=>{S.month=e.target.value;render()};
+  const months=[...Array(12)].map((_,i)=>'2026-'+String(i+1).padStart(2,'0'));const MM=S.base.montageMonthly;
+  const shipAll=Object.assign({},S.base.shipments,...Object.entries(S.ship).map(([d,v])=>({[d]:v.rows})));const mountAll=Object.assign({},S.base.montage,...Object.entries(S.mount).map(([d,v])=>({[d]:v.rows})));
+  const sum=(o,m)=>Object.entries(o).filter(([d])=>d.startsWith(m)).reduce((s,[d,v])=>s+Object.values(v).reduce((a,b)=>a+(+b||0),0),0);
+  mkChart($('#cMM'),{type:'bar',data:{labels:months.map(m=>MSH[+m.slice(5)-1]),datasets:[{label:'План монтажа',data:MM.plan,backgroundColor:css('--line'),borderRadius:2},{label:'Факт монтажа',data:months.map(m=>sum(mountAll,m)||null),backgroundColor:css('--c-sob'),borderRadius:2},{label:'Отгрузка',data:months.map(m=>sum(shipAll,m)||null),backgroundColor:css('--c-sb'),borderRadius:2}]}});
+  const dd=$('#shDay');if(dd)dd.onchange=()=>{S.shipDay=dd.value;render()};
+  const b=$('#shSave');if(b)b.onclick=async()=>{const day=S.shipDay||lastDataDate();const sh={},mo={};document.querySelectorAll('[data-sh]').forEach(i=>{if(+i.value>0)sh[i.dataset.sh]=+i.value});document.querySelectorAll('[data-mo]').forEach(i=>{if(+i.value>0)mo[i.dataset.mo]=+i.value});
+    b.disabled=true;try{await S.db.doc('ship/'+day).set({date:day,rows:sh,by:S.uid||'',at:new Date().toISOString()});await S.db.doc('mount/'+day).set({date:day,rows:mo,by:S.uid||'',at:new Date().toISOString()});toast('Отгрузка и монтаж за '+dru(day)+' сохранены')}catch(e){dbErr(e)}b.disabled=false};
+};
+
+V.zhurnal=function(){
+  const J=S.journal;if(!J)return header('Журнал блоков','Загрузка журнала…','')+'<div class="empty">Журнал загружается…</div>';
+  const f=S.jf||{q:'',p:'',t:'',from:'',to:''};
+  return header('Журнал блоков',`${fmt(J.rows.length)} записей сдачи за 2026 · поиск по марке и уникальному коду блока`,'')+
+  `<div class="panel"><div class="row-f">
+    <label class="f" style="flex:2;min-width:220px">Марка или код<input id="jq" value="${esc(f.q)}" placeholder="например 12.05.01.07 или BT58.34"></label>
+    <label class="f">Проект<select id="jp"><option value="">Все</option>${J.projects.map((p,i)=>`<option value="${i}" ${String(i)===f.p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+    <label class="f">Тип<select id="jt"><option value="">Все</option>${TYPES.map((t,i)=>`<option value="${i}" ${String(i)===f.t?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="f">С<input type="date" id="jfrom" value="${f.from}"></label><label class="f">По<input type="date" id="jto" value="${f.to}"></label>
+    <button id="jx" class="ghost">Сбросить</button>${S.dl?'<button id="jcsv">Скачать выборку (.xlsx)</button>':''}
+  </div></div>
+  <div class="panel"><h2 id="jcount">—</h2><div class="tw" style="max-height:620px;overflow:auto"><table><thead><tr><th>Дата</th><th class="l">Проект</th><th>Тип</th><th class="l">Марка блока</th><th>Пролёт</th><th>Смена</th><th class="l">Мастера</th></tr></thead><tbody id="jbody"></tbody></table></div></div>`;
+};
+function jFilter(){const J=S.journal,f=S.jf||{q:''};const q=(f.q||'').trim().toLowerCase();return J.rows.filter(r=>(!q||r[3].toLowerCase().includes(q))&&(f.p===''||f.p==null||r[1]==+f.p)&&(f.t===''||f.t==null||r[2]==+f.t)&&(!f.from||r[0]>=f.from)&&(!f.to||r[0]<=f.to))}
+V.zhurnal.after=function(){
+  if(!S.journal)return;const J=S.journal;
+  const run=()=>{S.jf={q:$('#jq').value,p:$('#jp').value,t:$('#jt').value,from:$('#jfrom').value,to:$('#jto').value};const res=jFilter();
+    const by={};res.forEach(r=>by[TYPES[r[2]]]=(by[TYPES[r[2]]]||0)+r[6]);
+    $('#jcount').innerHTML=`Найдено ${fmt(res.length)} <small>${Object.entries(by).map(([k,v])=>k+' '+fmt(v)).join(' · ')}${res.length>600?' · показаны последние 600':''}</small>`;
+    $('#jbody').innerHTML=res.slice(-600).reverse().map(r=>`<tr><td>${dru(r[0])}</td><td class="l">${esc(J.projects[r[1]])}</td><td>${TYPES[r[2]]}</td><td class="l mono">${esc(r[3])}</td><td>${esc(r[4])}</td><td>${r[5]||''}</td><td class="l muted">${[r[7],r[8]].filter(i=>i>=0).map(i=>esc(J.masters[i])).join(', ')}</td></tr>`).join('')};
+  ['jq','jp','jt','jfrom','jto'].forEach(id=>{const e=$('#'+id);e.oninput=()=>{clearTimeout(e.t);e.t=setTimeout(run,200)}});
+  $('#jx').onclick=()=>{S.jf={q:'',p:'',t:'',from:'',to:''};render()};
+  const c=$('#jcsv');if(c)c.onclick=async()=>{const res=jFilter();const aoa=[['Дата','Проект','Тип','Марка','Пролёт','Смена','Кол-во']].concat(res.map(r=>[r[0],J.projects[r[1]],TYPES[r[2]],r[3],r[4],r[5]||'',r[6]]));await saveXlsx('Журнал блоков',aoa,'zhurnal-blokov.xlsx')};
+  run();
+};
+
+function taskHtml(t){return `<div class="task ${t.done?'done':''}"><span class="prio ${t.prio||''}" title="приоритет"></span><div><div class="tx">${esc(t.text)}</div><div class="meta">${t.project?`<span class="tag">${esc(t.project)}</span>`:''}${t.due?`<span class="${!t.done&&t.due<S.base.today?'neg':''}">срок ${dru(t.due)}</span>`:''}${t.owner?`<span>отв. ${esc(t.owner)}</span>`:''}<span data-uid="${esc(t.by||'')}">${esc(S.profiles[t.by]?.name||'')}</span></div></div><div class="toolbar">${S.canWrite&&S.db?`<button class="ghost" data-tdone="${t.id}">${t.done?'Вернуть':'Готово'}</button><button class="ghost" data-tdel="${t.id}">Удалить</button>`:''}</div></div>`}
+V.zadachi=function(){
+  const open=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1),done=S.tasks.filter(t=>t.done).slice(0,30);
+  const canEdit=S.canWrite&&S.db;
+  return header('Задачи отдела','Оперативные поручения: формы, арматура, ПСД, краны, отгрузка','')+
+  (canEdit?`<div class="panel"><h2>Новая задача</h2><form id="tForm" class="row-f">
+    <label class="f" style="flex:3;min-width:240px">Что сделать<input id="tText" required placeholder="Согласовать с СМУ перенос монтажа Yrysty 3 на 20.11"></label>
+    <label class="f">Проект<select id="tProj"><option value="">—</option>${projectsList().map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
+    <label class="f">Ответственный<input id="tOwner" placeholder="ФИО" style="width:150px"></label>
+    <label class="f">Срок<input type="date" id="tDue"></label>
+    <label class="f">Приоритет<select id="tPrio"><option value="m">Средний</option><option value="h">Высокий</option><option value="l">Низкий</option></select></label>
+    <button class="pri" type="submit">Добавить</button></form></div>`:'')+
+  `<div class="grid g2"><div class="panel"><h2>Открытые <small>${open.length}</small></h2><div class="tasks">${open.map(taskHtml).join('')||'<div class="empty">Открытых задач нет. Добавьте первую через форму выше.</div>'}</div></div>
+   <div class="panel"><h2>Выполненные <small>последние ${done.length}</small></h2><div class="tasks">${done.map(taskHtml).join('')||'<div class="empty">Пока ничего не закрыто.</div>'}</div></div></div>`;
+};
+V.zadachi.after=function(){
+  const f=$('#tForm');if(f)f.onsubmit=async e=>{e.preventDefault();const t={text:$('#tText').value.trim(),project:$('#tProj').value,owner:$('#tOwner').value.trim(),due:$('#tDue').value,prio:$('#tPrio').value,done:false,by:S.uid||'',at:new Date().toISOString()};if(!t.text)return;try{await S.db.collection('tasks').add(t);toast('Задача добавлена')}catch(er){dbErr(er)}};
+  bindTaskBtns();
+};
+function bindTaskBtns(){document.querySelectorAll('[data-tdone]').forEach(b=>b.onclick=async()=>{const t=S.tasks.find(x=>x.id===b.dataset.tdone);try{await S.db.doc('tasks/'+t.id).update({done:!t.done,doneAt:new Date().toISOString()})}catch(e){dbErr(e)}});
+  document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Точно удалить?';setTimeout(()=>{b.dataset.c='';b.textContent='Удалить'},3000);return}try{await S.db.doc('tasks/'+b.dataset.tdel).delete();toast('Задача удалена')}catch(e){dbErr(e)}})}
+
+V.import=function(){
+  const im=Object.entries(S.imports).sort();
+  return header('Импорт Excel','Обновление факта из файла ГПП: листы «Жилые», «Спецблоки», «Колпаки»','')+
+  `<div class="panel"><h2>Загрузить файл ГПП</h2>
+   <p style="margin:0 0 10px;color:var(--fg2);max-width:70ch">Выберите актуальную книгу «ГПП 2026.xlsx». Сайт прочитает журналы сдачи блоков, посчитает выпуск по дням, проектам и типам, и покажет сравнение с текущими данными. Сохранённый импорт заменяет данные выбранных месяцев для всех пользователей. Ручной ввод за конкретные сутки остаётся в приоритете.</p>
+   <div class="row-f"><input type="file" id="xf" accept=".xlsx,.xlsm,.xls" ${S.canWrite&&S.db?'':'disabled'} aria-label="Файл Excel"><span class="note" id="xst">${S.canWrite&&S.db?'Файл обрабатывается в браузере и никуда не отправляется до сохранения.':'Импорт доступен пользователям с правом записи.'}</span></div>
+   <div id="xprev" style="margin-top:12px"></div></div>
+  <div class="panel"><h2>Сохранённые импорты</h2>${im.length?`<div class="tw"><table><thead><tr><th>Месяц</th><th>Дней</th>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th class="l">Файл</th><th class="l">Когда</th><th></th></tr></thead><tbody>${im.map(([m,v])=>{const t=monthFact(m,{});return `<tr><td>${mLabel(m)}</td><td>${Object.keys(v.days||{}).length}</td>${TYPES.map(k=>`<td>${fmt(t[k])}</td>`).join('')}<td class="l">${esc(v.file||'')}</td><td class="l">${v.at?new Date(v.at).toLocaleString('ru-RU'):''}</td><td>${S.canWrite&&S.db?`<button class="ghost" data-imdel="${m}">Удалить</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Импортов пока не было: показаны данные из файла ГПП от 10.11.2026, встроенные в сайт.</div>'}</div>
+  <div class="panel"><h2>Отчёт за месяц</h2><div class="row-f"><label class="f">Месяц${monthSelect('repM',S.month||lastDataDate().slice(0,7),[...new Set(scenario().months.concat(allDates().map(d=>d.slice(0,7))))].sort())}</label><button id="repBtn" ${S.dl?'':'disabled'}>Скачать отчёт план/факт (.xlsx)</button>${S.dl?'':'<span class="note">Скачивание недоступно в этом окне.</span>'}</div></div>`;
+};
+V.import.after=function(){
+  const xf=$('#xf');if(xf)xf.onchange=()=>{const f=xf.files[0];if(!f)return;if(!window.XLSX){$('#xst').textContent='Библиотека Excel не загрузилась. Обновите страницу.';return}
+    $('#xst').textContent='Читаю '+f.name+'…';const rd=new FileReader();rd.onload=()=>{setTimeout(()=>{try{parseWorkbook(new Uint8Array(rd.result),f.name)}catch(e){console.error(e);$('#xst').textContent='Не удалось прочитать файл: '+e.message}},30)};rd.readAsArrayBuffer(f)};
+  document.querySelectorAll('[data-imdel]').forEach(b=>b.onclick=async()=>{try{await S.db.doc('imports/'+b.dataset.imdel).delete();toast('Импорт за '+mLabel(b.dataset.imdel)+' удалён')}catch(e){dbErr(e)}});
+  const rb=$('#repBtn');if(rb)rb.onclick=async()=>{const m=$('#repM').value,pl=planFor(m),f=monthFact(m,{});const aoa=[['ОБД Модекс — план/факт',mLabel(m)],['Сценарий',scenario().name],[],['Тип','План','Факт','Отклонение','%']];TYPES.forEach(t=>aoa.push([t,Math.round(pl.plan[t]),f[t],f[t]-Math.round(pl.plan[t]),pl.plan[t]?Math.round(f[t]/pl.plan[t]*1000)/10:'']));aoa.push([],['Дата',...TYPES,'Всего']);allDates().filter(d=>d.startsWith(m)).forEach(d=>{const t=dayTotals(d);aoa.push([d,...TYPES.map(k=>t[k]),TYPES.reduce((a,k)=>a+t[k],0)])});await saveXlsx('План-факт',aoa,'plan-fakt-'+m+'.xlsx')};
+};
+function parseWorkbook(buf,fname){
+  const wb=XLSX.read(buf,{type:'array',cellDates:true,dense:true});
+  const find=n=>wb.SheetNames.find(s=>s.trim().toLowerCase()===n);
+  const shJ=find('жилые'),shS=find('спецблоки'),shK=find('колпаки');
+  if(!shJ&&!shS&&!shK){$('#xst').textContent='В файле нет листов «Жилые», «Спецблоки» или «Колпаки».';return}
+  const days={};const add=(d,p,t,q)=>{if(!(d instanceof Date)||isNaN(d))return;const ds=ymd(d);p=normP(p);days[ds]=days[ds]||{};days[ds][p]=days[ds][p]||{};days[ds][p][t]=(days[ds][p][t]||0)+(+q||1)};
+  const rowsOf=n=>n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true}):[];
+  rowsOf(shJ).slice(1).forEach(r=>{if(r[4]==='ОБ'||r[4]==='СОБ')add(r[1],r[2],r[4],r[5])});
+  rowsOf(shS).slice(1).forEach(r=>{if(r[3]==='ПМК'||r[3]==='СБ')add(r[1],r[2],r[3],r[5])});
+  rowsOf(shK).slice(1).forEach(r=>add(r[1],r[2],'Колпак',r[4]));
+  const byM={};Object.entries(days).forEach(([d,v])=>{const m=d.slice(0,7);byM[m]=byM[m]||{};byM[m][d]=v});
+  const ms=Object.keys(byM).sort();S.pending={byM,fname};
+  const tot=(m,src)=>{const t={};TYPES.forEach(k=>t[k]=0);Object.values(src).forEach(v=>Object.values(v).forEach(c=>TYPES.forEach(k=>t[k]+=+c[k]||0)));return t};
+  $('#xst').textContent=`${fname}: найдено ${Object.keys(days).length} дней в ${ms.length} мес.`;
+  $('#xprev').innerHTML=`<div class="tw"><table><thead><tr><th>Импорт</th><th>Месяц</th>${TYPES.map(t=>`<th>${t} файл</th><th>${t} сейчас</th>`).join('')}</tr></thead><tbody>${ms.map(m=>{const a=tot(m,byM[m]),b=monthFact(m,{});const same=TYPES.every(k=>a[k]===b[k]);return `<tr><td><input type="checkbox" data-im="${m}" ${same?'':'checked'} aria-label="Импортировать ${mLabel(m)}"></td><td class="l">${mLabel(m)} ${same?'<span class="pill n">без изменений</span>':'<span class="pill warn">есть изменения</span>'}</td>${TYPES.map(k=>`<td><b>${fmt(a[k])}</b></td><td class="${a[k]!==b[k]?'neg':'muted'}">${fmt(b[k])}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+   <div class="row-f" style="margin-top:10px"><button class="pri" id="imSave">Сохранить отмеченные месяцы</button><span class="note">Названия проектов приводятся к единому виду (например, «Yrysty2» → «Yrysty 2»).</span></div>`;
+  $('#imSave').onclick=async()=>{const sel=[...document.querySelectorAll('[data-im]:checked')].map(i=>i.dataset.im);if(!sel.length){toast('Отметьте хотя бы один месяц');return}
+    const b=$('#imSave');b.disabled=true;try{for(const m of sel){await S.db.doc('imports/'+m).set({month:m,days:S.pending.byM[m],file:S.pending.fname,by:S.uid||'',at:new Date().toISOString()})}toast('Импортировано месяцев: '+sel.length);S.pending=null}catch(e){dbErr(e)}b.disabled=false};
+}
+const ALIAS={'yrysty2':'Yrysty 2','yrysty3':'Yrysty 3','aqjurek':'Aqjurek-1','uiadarynk':'UIA Daryn K','uiadarync':'UIA Daryn C','uiadarynm':'UIA Daryn M','uiasunqar-2':'UIA Sunqar-2','parklandf':'Parkland F','parklandh':'Parkland H','parklandc1':'Parkland C1','parklandc2':'Parkland C2','parklandd1':'Parkland D1','parklandd2':'Parkland D2','jetisubereke':'Jetisu Bereke','jetisuaspanb':'Jetisu Aspan B','jetisuaspanc':'Jetisu Aspan C','jetisuaspanс':'Jetisu Aspan C','arnaurpaq-c':'Arna Urpaq C','arnaurpaq-d':'Arna Urpaq D','oiu6-1':'OIU 6-1','oiu6-2':'OIU 6-2','alemsana':'Alem Sana C'};
+function normP(p){if(p==null||String(p).trim()==='')return '—';const s=String(p).trim();const k=s.toLowerCase().replace(/[\s.]+/g,'');if(k==='брак')return 'брак';return ALIAS[k]||ALIAS[k.replace(/-/g,'')]||s}
+async function saveXlsx(sheet,aoa,fname){if(!S.dl||!window.XLSX){toast('Скачивание недоступно');return}try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),sheet);const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await S.dl.save({filename:fname,data:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}catch(e){if(e&&e.code!=='dismissed'&&e.code!=='cancelled')toast('Файл не сохранён: '+(e.message||e.code||e))}}
+
+/* ---------- houses: core (pure, testable) ---------- */
+const H_RX=/(\d{2})\.(\d{2})\.(\d{2})\.(\d{2})\.(\d{2})/;
+const hCode=v=>{const m=H_RX.exec(String(v==null?'':v));return m?m[0]:null};
+const hNorm=s=>String(s==null?'':s).toLowerCase().replace(/o/g,'о').replace(/a/g,'а').replace(/e/g,'е').replace(/c/g,'с').replace(/p/g,'р').replace(/x/g,'х').replace(/\s+/g,' ').trim();
+const hDate=v=>{if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+3*3600e3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}return ''};
+const hPre=c=>c.slice(0,5);
+function hFindHead(rows,need,maxScan){for(let i=0;i<Math.min(rows.length,maxScan||15);i++){const r=(rows[i]||[]).map(hNorm);if(need.every(n=>r.some(x=>x.startsWith(n))))return {i,h:r}}return null}
+const hCol=(h,pfx,from)=>{for(let j=from||0;j<h.length;j++)if(h[j]&&h[j].startsWith(pfx))return j;return -1};
+function hChunk(rows){const o={};rows.forEach(r=>{const p=hPre(r[0]);(o[p]=o[p]||[]).push(r)});return o}
+
+/* Планирование 27 → лист «Спр блоки»: [code, изделие, категория, проект, заформован 0/1, дата формовки] */
+function hExtractPlan(rows){
+  const hd=hFindHead(rows,['проект','секция','этаж','изделие','уникальный']);if(!hd)throw new Error('на листе «Спр блоки» не найдена шапка (Проект, Секция, Этаж, Изделие, Уникальный номер)');
+  const h=hd.h,cP=hCol(h,'проект'),cI=hCol(h,'изделие'),cU=hCol(h,'уникальный'),cS=hCol(h,'статус 1'),cD=cS>=0?hCol(h,'дата',cS+1):-1,cK=hCol(h,'категория');
+  if(cS<0)throw new Error('на листе «Спр блоки» нет столбца «Статус 1»');
+  const out=[],seen=new Set();
+  for(let i=hd.i+1;i<rows.length;i++){const r=rows[i];if(!r)continue;const c=hCode(r[cU])||hCode(r[cU+1]);if(!c||seen.has(c))continue;seen.add(c);
+    const f=hNorm(r[cS])==='заформован'?1:0;
+    out.push([c,String(r[cI]==null?'':r[cI]).trim(),cK>=0?String(r[cK]||'').trim():'',String(r[cP]==null?'':r[cP]).trim(),f,f&&cD>=0?hDate(r[cD]):''])}
+  return out;
+}
+/* Сводка → Жилые, Колпаки, Спецблоки (все строки): [code, дата, лист Ж/К/С] */
+function hExtractSv(sheets){
+  const out=new Map();
+  const take=(rows,letter,nameP,dateP,filt)=>{if(!rows)return;const hd=hFindHead(rows,[nameP]);if(!hd)return;const h=hd.h,cN=hCol(h,nameP),cD=hCol(h,dateP),cF=filt?hCol(h,filt[0]):-1;
+    for(let i=hd.i+1;i<rows.length;i++){const r=rows[i];if(!r)continue;if(filt&&hNorm(r[cF])!==filt[1])continue;let c=hCode(r[cN]);if(!c)for(const v of r){c=hCode(v);if(c)break}if(!c)continue;
+      if(!out.has(c))out.set(c,[c,hDate(r[cD]),letter])}};
+  take(sheets['жилые'],'Ж','название','дата');
+  take(sheets['колпаки'],'К','наименование','дата');
+  take(sheets['спецблоки'],'С','название','дата');
+  return [...out.values()];
+}
+/* Отчёт по предъявлениям → статус ОТК «Принят» перед «Дата сдачи ОКЦ»: [code, дата] */
+function hExtractPr(sheetList){
+  const out=new Map();
+  sheetList.forEach(rows=>{const hd=hFindHead(rows,['уникальный','дата сдачи окц'],5);if(!hd)return;const h=hd.h,cU=hCol(h,'уникальный'),cD=hCol(h,'дата сдачи окц'),cS=cD-1;
+    for(let i=hd.i+1;i<rows.length;i++){const r=rows[i];if(!r)continue;const c=hCode(r[cU]);if(!c)continue;if(hNorm(r[cS])!=='принят')continue;const d=hDate(r[cD]);const o=out.get(c);if(!o||(d&&(!o[1]||d<o[1])))out.set(c,[c,d])}});
+  return [...out.values()];
+}
+/* Отчёт ОКЦ → «Новый файл отчета»: печать ОТК и вывоз: [code, дата ОТК, дата вывоза] */
+function hExtractOkc(rows){
+  const hd=hFindHead(rows,['печать отк','вывоз'],5);if(!hd)throw new Error('на листе «Новый файл отчета» нет столбцов «Печать ОТК» и «Вывоз»');
+  const h=hd.h,cO=hCol(h,'печать отк'),cV=hCol(h,'вывоз'),cN=hCol(h,'номенклатура');
+  const out=new Map();
+  for(let i=hd.i+1;i<rows.length;i++){const r=rows[i];if(!r)continue;let c=cN>=0?hCode(r[cN]):null;if(!c)for(const v of r){c=hCode(v);if(c)break}if(!c)continue;
+    const o=r[cO],v=r[cV],has=x=>x!=null&&x!==''&&x!==0;if(!has(o)&&!has(v))continue;
+    out.set(c,[c,has(o)?(hDate(o)||'+'):'',has(v)?(hDate(v)||'+'):''])}
+  return [...out.values()];
+}
+function hDetect(names){const n=names.map(hNorm);
+  if(n.includes('спр блоки'))return 'plan';
+  if(n.includes('новый файл отчета'))return 'okc';
+  if(n.includes('жилые')&&n.includes('колпаки'))return 'sv';
+  if(n.some(x=>x.startsWith('mоd')||x.startsWith('mod'))||n.includes('паспорт'))return 'pr';
+  return null}
+
+/* Merge sources → houses */
+function hNk(p){return String(p||'').trim().toLowerCase().replace(/^жк\s*/,'').replace(/[\s.\-]+/g,'')}
+function hBuild(src){
+  const plan=(src.plan||[]).filter(r=>r&&hCode(r[0])===r[0]),sv=new Map((src.sv||[]).map(r=>[r[0],r])),pr=new Map((src.pr||[]).map(r=>[r[0],r])),okc=new Map((src.okc||[]).map(r=>[r[0],r]));
+  let svMin='';(src.sv||[]).forEach(r=>{if(r[1]&&(!svMin||r[1]<svMin))svMin=r[1]});
+  const P=new Map();
+  plan.forEach(r=>{const c=r[0],key=hPre(c)+'|'+hNk(r[3]);let p=P.get(key);if(!p){p={key,pre:hPre(c),names:{},blocks:[]};P.set(key,p)}p.names[r[3]]=(p.names[r[3]]||0)+1;
+    const s=sv.get(c),a=pr.get(c),o=okc.get(c),otk=!!(a||(o&&o[1])),vy=!!(o&&o[2]);
+    const cat=r[2],chk=cat!=='Прочее'&&!/^pmk/i.test(r[1]);
+    let warn='';
+    if(s&&!r[4])warn='Есть в Сводке, но в Планировании не заформован';
+    else if(r[4]&&chk&&svMin&&r[5]&&r[5]>=svMin&&!s)warn='Заформован в Планировании, но нет в Сводке';
+    else if(otk&&!r[4]&&!s)warn='Сдан ОТК, но не заформован в Планировании';
+    p.blocks.push({c,sec:+c.slice(6,8),fl:+c.slice(9,11),pos:+c.slice(12,14),izd:r[1],cat,proj:r[3],f:r[4]||s?1:0,fd:r[5]||(s?s[1]:''),sv:s?s[1]||'+':'',svs:s?s[2]:'',otk,otkd:(a&&a[1])||(o&&o[1]!=='+'?o[1]:'')||'',otks:[a?'предъявления':'',o&&o[1]?'ОКЦ':''].filter(Boolean).join(' + '),vy,vyd:o&&o[2]&&o[2]!=='+'?o[2]:'',warn,st:otk?2:(r[4]||s?1:0)})});
+  // merge same-prefix groups whose names nest (e.g. «Aspan C» into «Jetisu Aspan C»)
+  const ks=[...P.keys()];ks.forEach(a=>{const pa=P.get(a);if(!pa)return;const na=a.split('|')[1];ks.forEach(b=>{if(a===b||!P.has(b))return;const pb=P.get(b),nb=b.split('|')[1];if(pa.pre===pb.pre&&nb.length>na.length&&nb.endsWith(na)){pb.blocks.push(...pa.blocks);Object.entries(pa.names).forEach(([k,v])=>pb.names[k]=(pb.names[k]||0)+v);P.delete(a)}})});
+  const list=[...P.values()].map(p=>{const nm=Object.entries(p.names).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const name=(nm.find(x=>!/^жк\s/i.test(x))||nm[0]).replace(/^ЖК\s*/i,'');
+    const t={n:p.blocks.length,f:0,otk:0,vy:0,warn:0};p.blocks.forEach(b=>{if(b.f)t.f++;if(b.otk)t.otk++;if(b.vy)t.vy++;if(b.warn)t.warn++});
+    const active=p.blocks.some(b=>b.sv||b.otks.includes('ОКЦ')||(b.fd&&b.fd>='2026-01-01'));
+    return Object.assign(p,{name,t,active,done:t.otk>=t.n})}).sort((a,b)=>a.pre<b.pre?-1:a.pre>b.pre?1:a.name<b.name?-1:1);
+  return {list,svMin};
+}
+
+/* ---------- Agile (ECMA-376) decryption: CFB reader + WebCrypto ---------- */
+function hCfb(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  if(dv.getUint32(0,true)!==0xE011CFD0)return null;
+  const ss=1<<dv.getUint16(30,true),mss=1<<dv.getUint16(32,true),nfat=dv.getUint32(44,true),dirStart=dv.getUint32(48,true),cutoff=dv.getUint32(56,true),mfStart=dv.getUint32(60,true),difStart=dv.getUint32(68,true);
+  const so=s=>512+s*ss;const difat=[];for(let i=0;i<109;i++)difat.push(dv.getUint32(76+i*4,true));
+  let s=difStart;while(s<0xFFFFFFFA){const o=so(s),n=ss/4;for(let i=0;i<n-1;i++)difat.push(dv.getUint32(o+i*4,true));s=dv.getUint32(o+(n-1)*4,true)}
+  const fat=new Uint32Array(nfat*ss/4);for(let k=0;k<nfat;k++){const o=so(difat[k]);for(let i=0;i<ss/4;i++)fat[k*ss/4+i]=dv.getUint32(o+i*4,true)}
+  const chain=s=>{const a=[];while(s<0xFFFFFFFA&&a.length<=fat.length){a.push(s);s=fat[s]}return a};
+  const read=(s,size)=>{const c=chain(s),out=new Uint8Array(c.length*ss);c.forEach((x,i)=>out.set(u8.subarray(so(x),so(x)+ss),i*ss));return size!=null?out.subarray(0,size):out};
+  const dir=read(dirStart),ents=[];
+  for(let i=0;i<dir.length/128;i++){const e=dir.subarray(i*128,i*128+128),edv=new DataView(e.buffer,e.byteOffset,128),nl=edv.getUint16(64,true);let name='';for(let j=0;j<Math.max(nl-2,0);j+=2)name+=String.fromCharCode(edv.getUint16(j,true));ents.push({name,start:edv.getUint32(116,true),size:Number(edv.getBigUint64(120,true))})}
+  const mini=read(ents[0].start),mfat=read(mfStart),mfv=new DataView(mfat.buffer,mfat.byteOffset,mfat.byteLength);
+  const stream=n=>{const e=ents.find(x=>x.name===n);if(!e)return null;if(e.size<cutoff){const out=new Uint8Array(Math.ceil(e.size/mss)*mss);let s=e.start,k=0;while(s<0xFFFFFFFA&&k<out.length){out.set(mini.subarray(s*mss,s*mss+mss),k);k+=mss;s=mfv.getUint32(s*4,true)}return out.subarray(0,e.size)}return read(e.start,e.size)};
+  return {stream};
+}
+const hB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hCat=(...a)=>{const n=a.reduce((x,y)=>x+y.length,0),o=new Uint8Array(n);let k=0;a.forEach(x=>{o.set(x,k);k+=x.length});return o};
+async function hAesRaw(keyBytes,iv,ct){
+  const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-CBC'},false,['encrypt','decrypt']);
+  const pad=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:ct.slice(ct.length-16)},key,new Uint8Array(0)));
+  return {key,pt:new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv},key,hCat(ct,pad)))};
+}
+async function hAesSeg(key,iv,ct){const pad=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:ct.slice(ct.length-16)},key,new Uint8Array(0)));return new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv},key,hCat(ct,pad)))}
+async function hDecrypt(u8,password,onProg){
+  const cf=hCfb(u8);if(!cf)return null;
+  const info=cf.stream('EncryptionInfo'),pkg=cf.stream('EncryptedPackage');if(!info||!pkg)throw new Error('файл зашифрован неизвестным способом');
+  const xml=new TextDecoder().decode(info.subarray(8));if(!/keyEncryptor/.test(xml))throw new Error('поддерживается только стандартный пароль Excel 2010+');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const kd=doc.getElementsByTagName('keyData')[0],pe=[...doc.getElementsByTagName('*')].find(e=>e.localName==='encryptedKey');
+  const alg=a=>a.replace(/^SHA(\d)/i,'SHA-$1').toUpperCase();
+  const H=async(...a)=>new Uint8Array(await crypto.subtle.digest(alg(pe.getAttribute('hashAlgorithm')),hCat(...a)));
+  const salt=hB64(pe.getAttribute('saltValue')),spin=+pe.getAttribute('spinCount'),kb=+pe.getAttribute('keyBits')/8;
+  const pw=new Uint8Array(password.length*2);for(let i=0;i<password.length;i++){const c=password.charCodeAt(i);pw[i*2]=c&255;pw[i*2+1]=c>>8}
+  let h=await H(salt,pw);const ib=new Uint8Array(4),idv=new DataView(ib.buffer);
+  for(let i=0;i<spin;i++){idv.setUint32(0,i,true);h=await H(ib,h);if(onProg&&i%10000===0)onProg('Проверяю пароль… '+Math.round(i/spin*100)+'%')}
+  const dk=async blk=>{const x=await H(h,new Uint8Array(blk));const o=new Uint8Array(kb).fill(0x36);o.set(x.subarray(0,Math.min(kb,x.length)));return o};
+  const vi=(await hAesRaw(await dk([0xfe,0xa7,0xd2,0x76,0x3b,0x4b,0x9e,0x79]),salt,hB64(pe.getAttribute('encryptedVerifierHashInput')))).pt;
+  const vh=(await hAesRaw(await dk([0xd7,0xaa,0x0f,0x6d,0x30,0x61,0x34,0x4e]),salt,hB64(pe.getAttribute('encryptedVerifierHashValue')))).pt;
+  const chk=await H(vi.subarray(0,+pe.getAttribute('saltSize')));
+  if(chk.some((b,i)=>b!==vh[i])){const e=new Error('неверный пароль');e.code='badpw';throw e}
+  const kv=(await hAesRaw(await dk([0x14,0x6e,0x0b,0xe7,0xab,0xac,0xd0,0xd6]),salt,hB64(pe.getAttribute('encryptedKeyValue')))).pt.subarray(0,kb);
+  const key=await crypto.subtle.importKey('raw',kv,{name:'AES-CBC'},false,['encrypt','decrypt']);
+  const ksalt=hB64(kd.getAttribute('saltValue')),HK=async(...a)=>new Uint8Array(await crypto.subtle.digest(alg(kd.getAttribute('hashAlgorithm')),hCat(...a)));
+  const total=Number(new DataView(pkg.buffer,pkg.byteOffset,8).getBigUint64(0,true)),out=new Uint8Array(Math.ceil((pkg.length-8)/4096)*4096);
+  for(let i=0,seg=0;i<pkg.length-8;i+=4096,seg++){idv.setUint32(0,seg,true);const iv=(await HK(ksalt,ib)).slice(0,16);const ct=pkg.slice(8+i,Math.min(8+i+4096,pkg.length));
+    out.set(await hAesSeg(key,iv,ct.length%16?ct.slice(0,ct.length-ct.length%16):ct),i);if(onProg&&seg%400===0)onProg('Расшифровываю… '+Math.round(i/(pkg.length-8)*100)+'%')}
+  return out.subarray(0,total);
+}
+
+/* ---------- houses: view ---------- */
+const HSRC={plan:{t:'Планирование 27',d:'лист «Спр блоки»: перечень блоков и «Заформован»'},sv:{t:'Сводка',d:'Жилые, Колпаки, Спецблоки: проверка формовки'},pr:{t:'Отчёт по предъявлениям',d:'статус ОТК «Принят» и дата сдачи ОКЦ'},okc:{t:'Отчёт ОКЦ',d:'«Новый файл отчета»: печать ОТК и вывоз'}};
+S.h={snap:null,snapErr:'',db:{},ver:0,builtVer:-1,built:null,sel:lsGet('h.sel',null),mode:'all',q:'',showAll:false,pend:{},pw:'',busy:false,pick:null};
+function hSrcData(src){const d=S.h.db[src];if(d&&d.meta){const rows=[];Object.values(d.chunks||{}).forEach(c=>rows.push(...c));return {rows,meta:d.meta,from:'db'}}const s=S.h.snap;return s?{rows:s[src]||[],meta:(s.meta||{})[src]||{},from:'snap'}:{rows:[],meta:{},from:'none'}}
+function hGet(){if(S.h.builtVer!==S.h.ver||!S.h.built){S.h.built=hBuild({plan:hSrcData('plan').rows,sv:hSrcData('sv').rows,pr:hSrcData('pr').rows,okc:hSrcData('okc').rows});S.h.builtVer=S.h.ver}return S.h.built}
+function hLoadSnap(){if(S.h.snap||S.h.loading)return;S.h.loading=true;fetch('houses.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{S.h.snap=j;S.h.ver++;if(S.view==='doma')render()}).catch(e=>{S.h.snapErr=e.message;if(S.view==='doma')render()})}
+const hPctW=(a,n)=>n?Math.round(a/n*1000)/10:0;
+function hBar(t){const g=hPctW(t.otk,t.n),b=hPctW(t.f-Math.min(t.f,t.otk),t.n);return `<div class="hbar" title="Сдано ОТК ${t.otk} · заформовано ${t.f} · всего ${t.n}"><i class="g" style="width:${g}%"></i><i class="b" style="width:${b}%"></i></div>`}
+function hStatTxt(b){return b.st===2?'Сдан ОТК':b.st===1?'Заформован':'Не заформован'}
+
+V.doma=function(){
+  hLoadSnap();
+  if(!S.h.snap&&!Object.keys(HSRC).every(k=>S.h.db[k]&&S.h.db[k].meta))return header('Домики','Статусы блоков по секциям и этажам','')+`<div class="empty">${S.h.snapErr?'Не удалось загрузить данные домиков ('+esc(S.h.snapErr)+'). Обновите страницу.':'Загружаю данные домиков…'}</div>`;
+  const B=hGet(),all=B.list,list=S.h.showAll?all:all.filter(p=>p.active&&!p.done);
+  let p=all.find(x=>x.key===S.h.sel);if(!p||(!S.h.showAll&&!list.includes(p)))p=list[0]||all[0];if(p)S.h.sel=p.key;
+  const srcInfo=Object.keys(HSRC).map(k=>{const d=hSrcData(k),m=d.meta||{};return `<div class="hsrc"><b>${HSRC[k].t}</b><span>${esc(m.file||'—')}</span><span class="note">${m.at?new Date(m.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}${d.from==='snap'?' · встроено в сайт':''}${m.by&&S.profiles[m.by]?' · '+esc(S.profiles[m.by].name):''}</span></div>`}).join('');
+  const canUp=S.canWrite&&S.db;
+  return header('Домики',`Блоки по секциям и этажам: формовка, сдача ОТК, вывоз · ${S.h.showAll?'все проекты':'незавершённые проекты'} (${list.length})`,
+    `<label class="hchk"><input type="checkbox" id="hAll" ${S.h.showAll?'checked':''}> Показать завершённые и старые</label>`)+
+  `<details class="panel hup" id="hUp" ${S.h.pick||S.h.upOpen?'open':''}><summary><b>Обновить данные</b> <span class="note">загрузите свежие файлы: Планирование 27, Сводку, Отчёт по предъявлениям, Отчёт ОКЦ</span></summary>
+    <div class="hsrcs">${srcInfo}</div>
+    <div class="row-f" style="margin-top:10px">
+      <label class="f" style="flex:2;min-width:240px">Файлы Excel (можно сразу несколько)<input type="file" id="hFiles" multiple accept=".xlsx,.xlsm" ${canUp?'':'disabled'}></label>
+      <label class="f">Пароль на файл (если есть)<input type="password" id="hPw" value="${esc(S.h.pw)}" autocomplete="off" placeholder="для «Планирования 27»" style="width:200px"></label>
+    </div>
+    <div class="note" id="hSt" style="margin-top:8px">${canUp?'Тип файла определяется по листам. Файлы читаются в браузере; в общую базу попадают только номера блоков и статусы.':'Загрузка доступна пользователям с правом записи.'}</div>
+    <div id="hPrev"></div>
+  </details>`+
+  `<div class="hcards">${list.map(x=>`<button class="hcard ${p&&x.key===p.key?'on':''}" data-hp="${esc(x.key)}"><span class="hn">${esc(x.name)}</span><span class="note mono">${x.pre}</span>${hBar(x.t)}<span class="hnums"><b>${fmt(x.t.otk)}</b>/${fmt(x.t.n)} ОТК · ${fmt(x.t.n-x.t.f)} не форм.${x.t.warn?` · <em>${x.t.warn} ⚠</em>`:''}</span></button>`).join('')||'<div class="empty">Незавершённых проектов нет. Включите «Показать завершённые».</div>'}</div>`+
+  (p?hHouse(p):'');
+};
+function hHouse(p){
+  const t=p.t,nf=t.n-t.f,fo=t.f-t.otk;
+  const secs=[...new Set(p.blocks.map(b=>b.sec))].sort((a,b)=>a-b);
+  const q=S.h.q.trim().toLowerCase(),mode=S.h.mode;
+  const hit=b=>(!q||b.c.includes(q)||b.izd.toLowerCase().includes(q))&&(mode==='all'||(mode==='nf'&&b.st===0)||(mode==='f'&&b.st===1)||(mode==='notk'&&b.st<2)||(mode==='nvy'&&b.st===2&&!b.vy)||(mode==='warn'&&b.warn));
+  const dim=q||mode!=='all';
+  const cell=b=>`<i class="hb s${b.st}${b.vy?' vy':''}${b.warn?' w':''}${dim&&!hit(b)?' dim':''}" data-hc="${b.c}" title="${esc(b.izd+'+'+b.c+' · '+hStatTxt(b)+(b.vy?' · вывезен':'')+(b.warn?' · ⚠ '+b.warn:''))}"></i>`;
+  const house=secs.map(s=>{const bl=p.blocks.filter(b=>b.sec===s),by={};bl.forEach(b=>{(by[b.fl]=by[b.fl]||{})[b.pos]=b});
+    const fls=bl.filter(b=>b.fl>0).map(b=>b.fl),maxF=fls.length?Math.max(...fls):0,cols=Math.max(1,...bl.map(b=>b.pos));
+    const st={n:bl.length,otk:bl.filter(b=>b.otk).length};
+    const row=(f,cls)=>{const r=by[f]||{},arr=Object.values(r),d=arr.filter(b=>b.otk).length;return `<div class="hfl ${cls||''}"><span class="hl">${f===0?'0':f}</span><span class="hrow" style="grid-template-columns:repeat(${cols},var(--hc))">${Array.from({length:cols},(_,i)=>r[i+1]?cell(r[i+1]):'<i class="hb e"></i>').join('')}</span><span class="hr ${arr.length&&d===arr.length?'ok':''}">${arr.length?d+'/'+arr.length:''}</span></div>`};
+    let rows='';for(let f=maxF;f>=1;f--)rows+=row(f);
+    return `<div class="hsec"><div class="hsech">Секция ${s} <small>${st.otk}/${st.n}</small></div><div class="hroof"></div><div class="hbody">${rows}${by[0]?row(0,'k'):''}<div class="hfl hpos"><span class="hl"></span><span class="hrow" style="grid-template-columns:repeat(${cols},var(--hc))">${Array.from({length:cols},(_,i)=>`<b>${i+1}</b>`).join('')}</span><span class="hr"></span></div></div></div>`}).join('');
+  const M=[['all','Все',t.n],['nf','Не заформованы',nf],['f','Заформованы, не сданы',fo],['notk','Не сданы ОТК',t.n-t.otk],['nvy','Сданы, не вывезены',p.blocks.filter(b=>b.st===2&&!b.vy).length],['warn','Расхождения',t.warn]];
+  const rest=p.blocks.filter(b=>b.st<2).sort((a,b)=>a.c<b.c?-1:1);
+  return `<div class="grid g4">
+    <div class="kpi"><div class="lbl">Всего блоков</div><div class="v">${fmt(t.n)}</div><div class="note">${secs.length} секц.</div></div>
+    <div class="kpi"><div class="lbl"><span class="sw" style="background:var(--h0)"></span>Не заформовано</div><div class="v">${fmt(nf)}</div><div class="note">${fmt(100-hPctW(t.f,t.n),1)}% проекта</div></div>
+    <div class="kpi"><div class="lbl"><span class="sw" style="background:var(--h1)"></span>Заформовано, ждут ОТК</div><div class="v">${fmt(fo)}</div><div class="note">заформовано всего ${fmt(t.f)}</div></div>
+    <div class="kpi"><div class="lbl"><span class="sw" style="background:var(--h2)"></span>Сдано ОТК</div><div class="v">${fmt(t.otk)} <small>${fmt(hPctW(t.otk,t.n),1)}%</small></div><div class="note">вывезено ${fmt(t.vy)}</div></div>
+  </div>
+  <div class="panel"><h2>${esc(p.name)} <small class="mono">${p.pre}</small></h2>
+    <div class="row-f" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Подсветка">${M.map(([k,l,n])=>`<button data-hm="${k}" class="${mode===k?'on':''}">${l} <small>${fmt(n)}</small></button>`).join('')}</div>
+      <label class="f" style="min-width:200px">Поиск блока<input id="hQ" value="${esc(S.h.q)}" placeholder="код 13.03.14 или марка BU69"></label></div>
+    <div class="hleg"><span><i class="hb s0"></i>не заформован</span><span><i class="hb s1"></i>заформован</span><span><i class="hb s2"></i>сдан ОТК</span><span><i class="hb s2 vy"></i>вывезен</span><span><i class="hb s1 w"></i>расхождение источников</span><span class="note">Справа от этажа: сдано ОТК / блоков на этаже. Этаж 0 — колпаки.</span></div>
+    <div class="house">${house}</div>
+    <div id="hInfo" class="hinfo note">Нажмите на блок, чтобы увидеть источники и даты.</div>
+  </div>
+  <div class="panel"><h2>Не сданы ОТК <small>${fmt(rest.length)}</small>${S.dl?'<button id="hXls" class="ghost">Скачать список (.xlsx)</button>':''}</h2>
+    ${rest.length?`<div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Секция</th><th>Этаж</th><th>Поз.</th><th class="l">Марка</th><th class="l">Уникальный номер</th><th class="l">Статус</th><th>Формовка</th><th class="l">Примечание</th></tr></thead><tbody>${rest.map(b=>`<tr data-hc="${b.c}"><td>${b.sec}</td><td>${b.fl}</td><td>${b.pos}</td><td class="l mono">${esc(b.izd)}</td><td class="l mono">${b.c}</td><td class="l">${hStatTxt(b)}</td><td>${dru(b.fd)}</td><td class="l ${b.warn?'neg':'muted'}">${esc(b.warn)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Все блоки проекта сданы ОТК.</div>'}
+  </div>`;
+}
+function hInfo(c){const p=hGet().list.find(x=>x.key===S.h.sel);const b=p&&p.blocks.find(x=>x.c===c);const el=$('#hInfo');if(!b||!el)return;
+  el.className='hinfo';el.innerHTML=`<b class="mono">${esc(b.izd)}+${b.c}</b> · секция ${b.sec}, этаж ${b.fl}, позиция ${b.pos} · ${esc(b.cat||'')}
+   <div class="hinfo-g"><span>Планирование: <b>${b.f&&b.fd?'заформован '+dru(b.fd):b.f?'заформован':'не заформован'}</b></span><span>Сводка: <b>${b.sv?'есть'+(b.sv!=='+'?' '+dru(b.sv):'')+' ('+({Ж:'Жилые',К:'Колпаки',С:'Спецблоки'}[b.svs]||'')+')':'нет'}</b></span><span>ОТК: <b>${b.otk?'сдан'+(b.otkd?' '+dru(b.otkd):'')+' · '+b.otks:'не сдан'}</b></span><span>Вывоз: <b>${b.vy?'вывезен'+(b.vyd?' '+dru(b.vyd):''):'нет'}</b></span></div>${b.warn?`<div class="neg">⚠ ${esc(b.warn)}</div>`:''}`}
+V.doma.after=function(){
+  const a=$('#hAll');if(a)a.onchange=()=>{S.h.showAll=a.checked;render()};
+  document.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{S.h.sel=b.dataset.hp;lsSet('h.sel',S.h.sel);S.h.q='';S.h.mode='all';render()});
+  document.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{S.h.mode=b.dataset.hm;render()});
+  const q=$('#hQ');if(q)q.oninput=()=>{clearTimeout(q.t);q.t=setTimeout(()=>{S.h.q=q.value;render();const n=$('#hQ');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)};
+  const hs=document.querySelector('.house');if(hs)hs.onclick=e=>{const c=e.target.closest('[data-hc]');if(c)hInfo(c.dataset.hc)};
+  document.querySelectorAll('tr[data-hc]').forEach(r=>r.onclick=()=>{hInfo(r.dataset.hc);const c=document.querySelector('.house [data-hc="'+r.dataset.hc+'"]');if(c){c.classList.add('ping');c.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});setTimeout(()=>c.classList.remove('ping'),1600)}});
+  const up=$('#hUp');if(up)up.ontoggle=()=>S.h.upOpen=up.open;
+  const pw=$('#hPw');if(pw)pw.oninput=()=>S.h.pw=pw.value;
+  const fi=$('#hFiles');if(fi)fi.onchange=()=>hReadFiles([...fi.files]);
+  const x=$('#hXls');if(x)x.onclick=async()=>{const p=hGet().list.find(z=>z.key===S.h.sel);if(!p)return;const aoa=[['Проект','Секция','Этаж','Позиция','Марка','Уникальный номер','Статус','Дата формовки','В Сводке','Примечание']].concat(p.blocks.filter(b=>b.st<2).sort((a,b)=>a.c<b.c?-1:1).map(b=>[p.name,b.sec,b.fl,b.pos,b.izd,b.c,hStatTxt(b),b.fd,b.sv?'да':'нет',b.warn]));await saveXlsx('Не сданы ОТК',aoa,'ne-sdany-otk-'+p.name.replace(/[^\wА-я-]+/g,'_')+'.xlsx')};
+  if(S.h.pick)hShowPending();
+};
+
+/* ---------- houses: upload ---------- */
+async function hReadFiles(files){
+  const st=$('#hSt'),say=t=>{const e=$('#hSt');if(e)e.textContent=t};
+  if(!window.XLSX){say('Библиотека Excel не загрузилась. Обновите страницу.');return}
+  S.h.pick=S.h.pick||{};
+  for(const f of files){
+    try{
+      say('Читаю '+f.name+'…');let u8=new Uint8Array(await f.arrayBuffer());
+      if(u8[0]===0xD0&&u8[1]===0xCF){const pw=($('#hPw')||{}).value||S.h.pw;if(!pw){say(f.name+': файл защищён паролем. Введите пароль и выберите файл ещё раз.');continue}
+        u8=await hDecrypt(u8,pw,t=>say(f.name+': '+t))}
+      await new Promise(r=>setTimeout(r,20));
+      const names=XLSX.read(u8,{type:'array',bookSheets:true}).SheetNames,type=hDetect(names);
+      if(!type){say(f.name+': не понял, что это за файл (нет листов «Спр блоки», «Жилые», «Новый файл отчета» или MOD…).');continue}
+      const want=type==='plan'?names.filter(n=>hNorm(n)==='спр блоки'):type==='okc'?names.filter(n=>hNorm(n)==='новый файл отчета'):type==='sv'?names.filter(n=>['жилые','колпаки','спецблоки'].includes(hNorm(n))):names.filter(n=>!/паспорт|справочник|ввод/.test(hNorm(n)));
+      say(f.name+': разбираю листы '+want.join(', ')+'…');await new Promise(r=>setTimeout(r,20));
+      const wb=XLSX.read(u8,{type:'array',cellDates:true,dense:true,sheets:want});u8=null;
+      const aoa=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});
+      let rows;
+      if(type==='plan')rows=hExtractPlan(aoa(want[0]));
+      else if(type==='okc')rows=hExtractOkc(aoa(want[0]));
+      else if(type==='sv'){const m={};want.forEach(n=>m[hNorm(n)]=aoa(n));rows=hExtractSv(m)}
+      else rows=hExtractPr(want.map(aoa));
+      if(!rows.length){say(f.name+': не нашёл ни одного блока с уникальным номером.');continue}
+      S.h.pick[type]={rows,file:f.name};say(f.name+' → '+HSRC[type].t+': '+fmt(rows.length)+' блоков.');
+    }catch(e){console.error(e);say(f.name+': '+(e.code==='badpw'?'неверный пароль.':'не удалось прочитать — '+(e.message||e)))}
+  }
+  hShowPending();
+}
+function hShowPending(){
+  const el=$('#hPrev');if(!el||!S.h.pick)return;const ks=Object.keys(S.h.pick);if(!ks.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="tw" style="margin-top:10px"><table><thead><tr><th class="l">Источник</th><th class="l">Файл</th><th>Блоков сейчас</th><th>Блоков в файле</th></tr></thead><tbody>${ks.map(k=>`<tr><td class="l">${HSRC[k].t}</td><td class="l">${esc(S.h.pick[k].file)}</td><td>${fmt(hSrcData(k).rows.length)}</td><td><b>${fmt(S.h.pick[k].rows.length)}</b></td></tr>`).join('')}</tbody></table></div>
+   <div class="row-f" style="margin-top:10px"><button class="pri" id="hSave">Сохранить для всех</button><button class="ghost" id="hCancel">Отменить</button><span class="note">Заменит данные выбранных источников у всех пользователей сайта.</span></div>`;
+  $('#hCancel').onclick=()=>{S.h.pick=null;render()};
+  $('#hSave').onclick=async()=>{const b=$('#hSave');b.disabled=true;try{for(const k of ks)await hSaveSrc(k,S.h.pick[k]);toast('Данные домиков обновлены: '+ks.map(k=>HSRC[k].t).join(', '));S.h.pick=null;render()}catch(e){dbErr(e);b.disabled=false}};
+}
+async function hSaveSrc(src,{rows,file}){
+  const ch=hChunk(rows),pres=Object.keys(ch).sort(),old=((S.h.db[src]||{}).meta||{}).pres||[];
+  const say=t=>{const e=$('#hSt');if(e)e.textContent=t};
+  for(let i=0;i<pres.length;i++){say(HSRC[src].t+': сохраняю '+(i+1)+' из '+pres.length+'…');await S.db.doc('hdata/'+src+'~'+pres[i].replace('.','-')).set({src,pre:pres[i],j:JSON.stringify(ch[pres[i]])})}
+  await S.db.doc('hdata/'+src+'~meta').set({src,meta:1,file,at:new Date().toISOString(),by:S.uid||'',pres,n:rows.length});
+  for(const p of old)if(!pres.includes(p)){try{await S.db.doc('hdata/'+src+'~'+p.replace('.','-')).delete()}catch(e){}}
+}
+function hSubscribe(db){
+  db.collection('hdata').onSnapshot(s=>{const d={};s.docs.forEach(x=>{const v=x.data();if(!v||!v.src)return;const o=d[v.src]=d[v.src]||{chunks:{}};if(v.meta)o.meta=v;else{try{o.chunks[v.pre]=JSON.parse(v.j)}catch(e){}}});
+    Object.values(d).forEach(o=>{if(o.meta&&o.meta.pres){const keep={};o.meta.pres.forEach(p=>{if(o.chunks[p])keep[p]=o.chunks[p]});o.chunks=keep}});
+    S.h.db=d;S.h.ver++;const ids=[...new Set(Object.values(d).map(o=>o.meta&&o.meta.by).filter(Boolean))].filter(i=>!S.profiles[i]);
+    if(S.user&&ids.length)S.user.profiles(ids).then(p=>{Object.assign(S.profiles,p);if(S.view==='doma')render()}).catch(()=>{});
+    if(S.view==='doma'&&!document.querySelector('main input:focus'))render()},e=>console.error('hdata',e));
+}
+
+/* ---------- db ---------- */
+async function saveSettings(patch){Object.assign(S.settings,patch);if(!S.db||!S.canWrite)return;try{await S.db.doc('settings/main').set(Object.assign({},S.settings,{at:new Date().toISOString(),by:S.uid||''}))}catch(e){dbErr(e)}}
+function dbErr(e){console.error(e);if(e&&e.code==='invalid_argument'){S.canWrite=false;toast('Нет прав на запись. Попросите владельца выдать доступ «Участник» или выше.');render()}else if(e&&e.code==='quota_exceeded')toast('База заполнена: удалите старые импорты или записи.');else toast('Не сохранено: '+(e&&(e.message||e.code)||'ошибка'))}
+function setDb(state,txt){$('#dbDot').className='dot '+state;$('#dbState').textContent=txt}
+async function initDb(){
+  if(!window.claude||!window.claude.use){setDb('off','База недоступна — только просмотр');S.canWrite=false;render();return}
+  const [db,user,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads').catch(()=>null)]);
+  S.dl=dl;S.user=user;
+  if(!db){setDb('off','База недоступна — только просмотр');S.canWrite=false;render();return}
+  S.db=db;try{S.uid=user?await user.id():null}catch(e){}
+  try{hSubscribe(db)}catch(e){console.error(e)}
+  try{const c=user?await user.can('data.write'):null;if(c===false)S.canWrite=false}catch(e){}
+  let got=0;const need=11;const timer=setTimeout(()=>{if(got<need)setDb('wait','База отвечает медленно…')},10000);
+  const done=()=>{got++;if(got>=need){clearTimeout(timer);setDb('ok',S.canWrite?'Общая база подключена':'База подключена, только просмотр')}};
+  let rt=null;const rer=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!document.querySelector('main input:focus,main select:focus,main textarea:focus'))render();else S.dirty=true},120)};
+  const col=(name,fn)=>{let first=true;db.collection(name).onSnapshot(s=>{fn(s);if(first&&!s.metadata.fromCache){first=false;done()}rer()},e=>{console.error(name,e);if(first){first=false;done()}})};
+  col('facts',s=>{S.facts={};s.docs.forEach(d=>S.facts[d.id]=d.data())});
+  col('imports',s=>{S.imports={};s.docs.forEach(d=>S.imports[d.id]=d.data())});
+  col('refProjects',s=>{S.ref={};s.docs.forEach(d=>S.ref[d.id]=Object.assign({id:d.id},d.data()));S.refLoaded=true});
+  col('craneJobs',s=>{S.kbo.jobs={};s.docs.forEach(d=>S.kbo.jobs[d.id]=Object.assign({id:d.id},d.data()))});
+  col('cranes',s=>{S.kbo.cranes={};s.docs.forEach(d=>S.kbo.cranes[d.id]=Object.assign({id:d.id},d.data()))});
+  col('craneProjects',s=>{S.kbo.projects={};s.docs.forEach(d=>S.kbo.projects[d.id]=d.data())});
+  {let f1=true;db.doc('craneSettings/main').onSnapshot(d=>{S.kbo.settings=d.exists?d.data():null;if(f1&&!d.metadata.fromCache){f1=false;done()}rer()},e=>{if(f1){f1=false;done()}})}
+  col('ship',s=>{S.ship={};s.docs.forEach(d=>S.ship[d.id]=d.data())});
+  col('mount',s=>{S.mount={};s.docs.forEach(d=>S.mount[d.id]=d.data())});
+  col('tasks',async s=>{S.tasks=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.at||'')<(a.at||'')?-1:1);const ids=[...new Set(S.tasks.map(t=>t.by).filter(Boolean))];if(user&&ids.length){try{S.profiles=await user.profiles(ids);rer()}catch(e){}}});
+  let first=true;db.doc('settings/main').onSnapshot(d=>{if(d.exists){const v=d.data();S.settings={scenario:v.scenario,planOverrides:v.planOverrides||{}}}if(first&&!d.metadata.fromCache){first=false;done()}rer()},e=>{if(first){first=false;done()}});
+}
+document.addEventListener('focusout',()=>{if(S.dirty){S.dirty=false;setTimeout(()=>{if(!document.querySelector('main input:focus,main select:focus'))render()},50)}});
+
+/* ---------- router ---------- */
+function render(){
+  if(!S.base)return;const v=V[S.view]?S.view:'svodka';
+  killCharts();const main=$('#main');const sy=window.scrollY;
+  main.innerHTML=V[v]();if(V[v].after)V[v].after();
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('#asOfLbl').textContent='Данные по '+dru(lastDataDate());
+  if(render.last===v)window.scrollTo(0,sy);render.last=v;
+}
+function route(){const h=location.hash.replace('#','');S.view=V[h]?h:'svodka';try{lsSet('view',S.view)}catch(e){}render()}
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;const i=e.key==='0'?10:+e.key;if(i>=1&&i<=10){const a=document.querySelectorAll('#nav a')[i-1];if(a)location.hash=a.dataset.v}});
+let themeT;new MutationObserver(()=>{clearTimeout(themeT);themeT=setTimeout(render,60)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
+
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{S.base=d;if(!location.hash){const v=lsGet('view',null);if(v&&V[v])S.view=v}else S.view=location.hash.slice(1);route();initDb();
+  fetch('journal.json').then(r=>r.json()).then(j=>{S.journal=j;if(S.view==='zhurnal'||S.view==='vypusk')render()}).catch(()=>{});
+}).catch(e=>{$('#main').innerHTML='<div class="empty">Не удалось загрузить данные завода ('+esc(e.message)+'). Обновите страницу.</div>'});
+})();
+</script>
+
+</body></html>
