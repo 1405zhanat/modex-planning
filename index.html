@@ -285,6 +285,9 @@ tr[data-hc]{cursor:pointer}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="modex-db.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1212,7 +1215,7 @@ const HSRC={plan:{t:'Планирование 27',d:'лист «Спр блок�
 S.h={snap:null,snapErr:'',db:{},ver:0,builtVer:-1,built:null,sel:lsGet('h.sel',null),mode:'all',q:'',showAll:false,pend:{},pw:'',busy:false,pick:null};
 function hSrcData(src){const d=S.h.db[src];if(d&&d.meta){const rows=[];Object.values(d.chunks||{}).forEach(c=>rows.push(...c));return {rows,meta:d.meta,from:'db'}}const s=S.h.snap;return s?{rows:s[src]||[],meta:(s.meta||{})[src]||{},from:'snap'}:{rows:[],meta:{},from:'none'}}
 function hGet(){if(S.h.builtVer!==S.h.ver||!S.h.built){S.h.built=hBuild({plan:hSrcData('plan').rows,sv:hSrcData('sv').rows,pr:hSrcData('pr').rows,okc:hSrcData('okc').rows});S.h.builtVer=S.h.ver}return S.h.built}
-function hLoadSnap(){if(S.h.snap||S.h.loading)return;S.h.loading=true;fetch('houses.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{S.h.snap=j;S.h.ver++;if(S.view==='doma')render()}).catch(e=>{S.h.snapErr=e.message;if(S.view==='doma')render()})}
+function hLoadSnap(){if(S.h.snap||S.h.loading)return;S.h.loading=true;MODEX.file('houses.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{S.h.snap=j;S.h.ver++;if(S.view==='doma')render()}).catch(e=>{S.h.snapErr=e.message;if(S.view==='doma')render()})}
 const hPctW=(a,n)=>n?Math.round(a/n*1000)/10:0;
 function hBar(t){const g=hPctW(t.otk,t.n),b=hPctW(t.f-Math.min(t.f,t.otk),t.n);return `<div class="hbar" title="Сдано ОТК ${t.otk} · заформовано ${t.f} · всего ${t.n}"><i class="g" style="width:${g}%"></i><i class="b" style="width:${b}%"></i></div>`}
 function hStatTxt(b){return b.st===2?'Сдан ОТК':b.st===1?'Заформован':'Не заформован'}
@@ -1382,8 +1385,8 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
 let themeT;new MutationObserver(()=>{clearTimeout(themeT);themeT=setTimeout(render,60)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
 
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{S.base=d;if(!location.hash){const v=lsGet('view',null);if(v&&V[v])S.view=v}else S.view=location.hash.slice(1);route();initDb();
-  fetch('journal.json').then(r=>r.json()).then(j=>{S.journal=j;if(S.view==='zhurnal'||S.view==='vypusk')render()}).catch(()=>{});
+MODEX.file('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{S.base=d;if(!location.hash){const v=lsGet('view',null);if(v&&V[v])S.view=v}else S.view=location.hash.slice(1);route();initDb();
+  MODEX.file('journal.json').then(r=>r.json()).then(j=>{S.journal=j;if(S.view==='zhurnal'||S.view==='vypusk')render()}).catch(()=>{});
 }).catch(e=>{$('#main').innerHTML='<div class="empty">Не удалось загрузить данные завода ('+esc(e.message)+'). Обновите страницу.</div>'});
 })();
 </script>

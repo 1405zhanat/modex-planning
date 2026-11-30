@@ -2,3 +2,5 @@ data.json
 houses.json
 journal.json
 db_export.json
+*.sql
+!setup.sql

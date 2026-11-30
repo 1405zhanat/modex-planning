@@ -1,0 +1,68 @@
+-- ОБД Модекс · Планирование — настройка базы Supabase.
+-- Запуск: Supabase → SQL Editor → New query → вставить весь текст → Run.
+-- Скрипт можно запускать повторно: он ничего не удаляет.
+
+-- 1. Пользователи сайта и их роли: viewer (только просмотр), editor (ввод данных), admin
+create table if not exists public.app_users (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  name text,
+  role text not null default 'editor' check (role in ('viewer','editor','admin')),
+  created_at timestamptz default now()
+);
+
+-- новый пользователь из Authentication → Users сразу получает запись с ролью editor
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.app_users(id, email, name)
+  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'name', split_part(new.email,'@',1)))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+insert into public.app_users(id, email, name)
+  select id, email, split_part(email,'@',1) from auth.users on conflict (id) do nothing;
+
+create or replace function public.can_write() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.app_users where id = auth.uid() and role in ('editor','admin'));
+$$;
+
+-- 2. Документы сайта (факт по суткам, импорт, задачи, справочник, краны, отгрузка, домики…)
+create table if not exists public.docs (
+  path text primary key,
+  col text not null,
+  id text not null,
+  data jsonb not null,
+  updated_by uuid,
+  updated_at timestamptz default now()
+);
+create index if not exists docs_col on public.docs(col);
+alter table public.docs replica identity full;
+
+-- 3. Права: читать могут все вошедшие, менять — editor и admin
+alter table public.app_users enable row level security;
+alter table public.docs enable row level security;
+drop policy if exists users_read on public.app_users;
+create policy users_read on public.app_users for select to authenticated using (true);
+drop policy if exists docs_read on public.docs;
+create policy docs_read on public.docs for select to authenticated using (true);
+drop policy if exists docs_ins on public.docs;
+create policy docs_ins on public.docs for insert to authenticated with check (public.can_write());
+drop policy if exists docs_upd on public.docs;
+create policy docs_upd on public.docs for update to authenticated using (public.can_write()) with check (public.can_write());
+drop policy if exists docs_del on public.docs;
+create policy docs_del on public.docs for delete to authenticated using (public.can_write());
+
+-- 4. Обновления в реальном времени (у всех сразу видно, что ввели другие)
+do $$ begin
+  alter publication supabase_realtime add table public.docs;
+exception when duplicate_object then null; end $$;
+
+-- 5. Хранилище файлов данных (data.json, houses.json, journal.json) — закрытое
+insert into storage.buckets(id, name, public) values ('files','files',false) on conflict (id) do nothing;
+drop policy if exists files_read on storage.objects;
+create policy files_read on storage.objects for select to authenticated using (bucket_id = 'files');
