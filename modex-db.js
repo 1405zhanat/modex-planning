@@ -224,8 +224,8 @@
     profiles: async ids => {
       const out = {};
       if (!ids || !ids.length) return out;
-      const { data } = await sb.from('app_users').select('id,name,email').in('id', ids);
-      (data || []).forEach(u => out[u.id] = { name: u.name || u.email });
+      const { data } = await sb.from('app_users').select('id,name').in('id', ids);
+      (data || []).forEach(u => out[u.id] = { name: u.name || 'Сотрудник' });
       return out;
     }
   };
