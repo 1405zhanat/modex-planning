@@ -634,8 +634,7 @@ function openRef(name){
     <div class="panel"><h2>Проект</h2><div class="grid g2">
       ${inp('rfName','Название ЖК / очереди',r.name,'text',isNew?'required placeholder="Parkland WAY K"':'readonly')}
       <label class="f">Статус<select id="rfStatus" ${dis}>${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></label>
-      ${inp('rfSections','Секции',r.sections,'text','placeholder="заполнится по отмеченным секциям"')}
-      ${inp('rfCrane','Кран',r.crane,'text','placeholder="546"')}
+      ${inp('rfSections','Секции',r.sections,'text','placeholder="например 1, 2, 5 — или отметьте кнопками ниже"')}
       ${inp('rfSales','Старт продаж',r.sales,'date')}
     </div></div>
     <div class="panel"><h2>Секции <small>отметьте секции проекта (не больше ${SEC_MAX}), затем этажность и блоки на этаже</small></h2>
@@ -651,7 +650,7 @@ function openRef(name){
         ${canEdit?'<button type="button" id="rfUseSum" class="ghost">Взять сумму как «Всего»</button>':''}</div>
       <div class="note" style="margin-top:6px">Если секции заполнены, итоги считаются автоматически. «Всего» может быть больше суммы по типам, если часть блоков делают не на заводе.</div></div>
     <div class="panel"><h2>Следующий этап: производство и монтаж <small>заполняется после справочника</small></h2><div class="grid g2">
-      ${inp('rfKeys','Передача ключей',r.keys,'date')}<div></div>
+      ${inp('rfCrane','Кран',r.crane,'text','placeholder="546"')}${inp('rfKeys','Передача ключей',r.keys,'date')}
       ${inp('rfPS','Начало производства',r.prodStart,'date')}${inp('rfPE','Окончание производства',r.prodEnd,'date')}
       ${inp('rfMS','Начало монтажа',r.mountStart,'date')}${inp('rfME','Окончание монтажа',r.mountEnd,'date')}
     </div></div>
@@ -670,9 +669,9 @@ function openRef(name){
   const applyTotals=()=>{
     const has=secs.length>0;$('#rfCalcSrc').textContent=has?'считается по секциям':'шт., вводится вручную';
     TYPES.forEach((t,i)=>{const el=$('#rfC-'+i);el.readOnly=has||!canEdit;if(has)el.value=secTotals(secs).counts[t]||''});
-    if(has){const tt=secTotals(secs);$('#rfApts').value=tt.apts||'';$('#rfApts').readOnly=true;$('#rfSections').value=secs.map(x=>x.n).join(', ');$('#rfSections').readOnly=true;
+    if(has){const tt=secTotals(secs);$('#rfApts').value=tt.apts||'';$('#rfApts').readOnly=true;if(document.activeElement!==$('#rfSections'))$('#rfSections').value=secs.map(x=>x.n).join(', ');
       const sm=sum();const tot=$('#rfTotal');if(!tot.dataset.manual)tot.value=sm||''}
-    else{$('#rfApts').readOnly=!canEdit;$('#rfSections').readOnly=!canEdit;sum()}};
+    else{$('#rfApts').readOnly=!canEdit;sum()}};
   const drawTbl=()=>{const t=$('#rfSecTbl');
     if(!secs.length){t.innerHTML='<tbody><tr><td class="muted">Секции не отмечены — итоги можно ввести вручную ниже</td></tr></tbody>';applyTotals();return}
     const tt=secTotals(secs);
@@ -695,6 +694,9 @@ function openRef(name){
     else{if(secs.length>=SEC_MAX){toast('Не больше '+SEC_MAX+' секций в проекте');return}secs.push({n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:'',apts:''});secs.sort((a,b)=>a.n-b.n)}
     drawPick();drawTbl()});
   $('#rfTotal').oninput=()=>{$('#rfTotal').dataset.manual='1'};
+  $('#rfSections').onchange=()=>{if(!canEdit)return;const nums=[...new Set(($('#rfSections').value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=SEC_NUM))].sort((a,b)=>a-b);
+    if(!nums.length)return;if(nums.length>SEC_MAX){toast('Не больше '+SEC_MAX+' секций в проекте');nums.length=SEC_MAX}
+    secs=nums.map(n=>secs.find(x=>x.n===n)||{n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:'',apts:''});drawPick();drawTbl()};
   if(r.total!=null&&r.secs&&r.secs.length&&+r.total!==TYPES.reduce((a,y)=>a+secTotals(r.secs).counts[y],0))$('#rfTotal').dataset.manual='1';
   drawPick();drawTbl();
   const us=$('#rfUseSum');if(us)us.onclick=()=>{$('#rfTotal').value=sum()};
