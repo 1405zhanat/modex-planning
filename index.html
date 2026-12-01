@@ -635,7 +635,7 @@ function openRef(name){
       ${inp('rfName','Название ЖК / очереди',r.name,'text',isNew?'required placeholder="Parkland WAY K"':'readonly')}
       <label class="f">Статус<select id="rfStatus" ${dis}>${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></label>
       ${inp('rfSections','Секции',r.sections,'text','placeholder="например 1, 2, 5 — или отметьте кнопками ниже"')}
-      ${inp('rfSales','Старт продаж',r.sales,'date')}
+      ${inp('rfSales','Старт продаж',r.sales,'date')}${inp('rfKeys','Передача ключей',r.keys,'date')}
     </div></div>
     <div class="panel"><h2>Секции <small>отметьте секции проекта (не больше ${SEC_MAX}), затем этажность и блоки на этаже</small></h2>
       <div class="seg" id="rfSecPick" role="group" aria-label="Секции проекта">${Array.from({length:SEC_NUM},(_,i)=>i+1).map(n=>`<button type="button" data-n="${n}" ${dis}>${n}</button>`).join('')}</div>
@@ -648,12 +648,7 @@ function openRef(name){
         <div class="f"><span>Сумма по типам</span><b id="rfSum" style="font-size:18px;font-family:var(--f-head)">0</b></div>
         ${canEdit?'<button type="button" id="rfUseSum" class="ghost">Взять сумму как «Всего»</button>':''}</div>
       <div class="note" style="margin-top:6px">Если секции заполнены, итоги считаются автоматически. «Всего» может быть больше суммы по типам, если часть блоков делают не на заводе.</div></div>
-    <div class="panel"><h2>Следующий этап: производство и монтаж <small>заполняется после справочника</small></h2><div class="grid g2">
-      ${inp('rfCrane','Кран',r.crane,'text','placeholder="546"')}${inp('rfKeys','Передача ключей',r.keys,'date')}
-      ${inp('rfPS','Начало производства',r.prodStart,'date')}${inp('rfPE','Окончание производства',r.prodEnd,'date')}
-      ${inp('rfMS','Начало монтажа',r.mountStart,'date')}${inp('rfME','Окончание монтажа',r.mountEnd,'date')}
-    </div></div>
-    <div class="panel"><h2>Ответственные</h2><div class="grid g2">${inp('rfPm','Руководитель проекта',r.pm)}${inp('rfSite','Начальник участка',r.site)}</div>
+    <div class="panel"><h2>Ответственные</h2><div class="grid g2">${inp('rfPm','Руководитель проекта',r.pm)}</div>
       <label class="f" style="margin-top:12px">Примечание<textarea id="rfNote" rows="2" ${dis}>${esc(r.note||'')}</textarea></label></div>
     ${canEdit?`<div class="row-f"><button class="pri" type="submit">Сохранить</button>${!isNew&&refFind(r.name)?`<button type="button" class="ghost" id="rfReset">${refDefault(r.name).total||S.base.projectTypes.some(x=>x.project===r.name)?'Вернуть данные Excel':'Удалить проект'}</button>`:''}</div>`:'<div class="note">Изменять справочник могут пользователи с правом записи.</div>'}
    </form></aside>`;
@@ -705,9 +700,9 @@ function openRef(name){
     const badF=secs.find(x=>!nz(x.floors));if(badF){toast('Укажите этажность секции '+badF.n);return}
     const counts={};TYPES.forEach((t,i)=>{const v=$('#rfC-'+i).value;if(v!=='')counts[t]=+v});
     const numOrNull=v=>v===''?null:+v;
-    const doc={name:nm,status:$('#rfStatus').value,sections:$('#rfSections').value.trim(),crane:$('#rfCrane').value.trim(),counts,total:numOrNull($('#rfTotal').value),factory:r.factory??null,
-      sales:$('#rfSales').value,keys:$('#rfKeys').value,prodStart:$('#rfPS').value,prodEnd:$('#rfPE').value,mountStart:$('#rfMS').value,mountEnd:$('#rfME').value,
-      pm:$('#rfPm').value.trim(),site:$('#rfSite').value.trim(),note:$('#rfNote').value.trim(),
+    const doc={name:nm,status:$('#rfStatus').value,sections:$('#rfSections').value.trim(),crane:r.crane||'',counts,total:numOrNull($('#rfTotal').value),factory:r.factory??null,
+      sales:$('#rfSales').value,keys:$('#rfKeys').value,prodStart:r.prodStart||'',prodEnd:r.prodEnd||'',mountStart:r.mountStart||'',mountEnd:r.mountEnd||'',
+      pm:$('#rfPm').value.trim(),site:r.site||'',note:$('#rfNote').value.trim(),
       secs:secs.map(x=>{const o={n:x.n};SF.forEach(([f])=>o[f]=x[f]===''||x[f]==null?'':+x[f]);return o}),apts:numOrNull($('#rfApts').value),by:S.uid||'',at:new Date().toISOString()};
     const id=(refFind(nm)||{}).id||refId(nm);
     try{await S.db.doc('refProjects/'+id).set(doc);toast('Справочник обновлён: '+nm);close()}catch(er){dbErr(er)}};
