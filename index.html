@@ -623,7 +623,7 @@ V.spravochnik.after=function(){
   const q=$('#rQ');q.oninput=()=>{S.rQ=q.value;clearTimeout(q.t);q.t=setTimeout(()=>{render();const e=$('#rQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
   document.querySelectorAll('[data-ref]').forEach(r=>r.onclick=()=>openRef(r.dataset.ref));
   const a=$('#rAdd');if(a)a.onclick=()=>openRef(null);
-  const x=$('#rXls');if(x)x.onclick=async()=>{const rows=refNames().map(refMerged);const aoa=[['Проект','Статус','Секции',...TYPES,'Всего блоков','Квартир','Объём завода','Кран','Старт продаж','Начало производства','Окончание производства','Начало монтажа','Окончание монтажа','Передача ключей','РП','Участок','Примечание']].concat(rows.map(r=>[r.name,r.status,r.sections||'',...TYPES.map(t=>(r.counts||{})[t]||0),refTotal(r)||'',r.apts||'',r.factory||'',r.crane||'',r.sales||'',r.prodStart||'',r.prodEnd||'',r.mountStart||'',r.mountEnd||'',r.keys||'',r.pm||'',r.site||'',r.note||'']));await saveXlsx('Справочник проектов',aoa,'spravochnik-proektov.xlsx')};
+  const x=$('#rXls');if(x)x.onclick=async()=>{const rows=refNames().map(refMerged);const aoa=[['Проект','Статус','Секции',...TYPES,'Всего блоков','Квартир','Кран','Старт продаж','Начало производства','Окончание производства','Начало монтажа','Окончание монтажа','Передача ключей','РП','Участок','Примечание']].concat(rows.map(r=>[r.name,r.status,r.sections||'',...TYPES.map(t=>(r.counts||{})[t]||0),refTotal(r)||'',r.apts||'',r.crane||'',r.sales||'',r.prodStart||'',r.prodEnd||'',r.mountStart||'',r.mountEnd||'',r.keys||'',r.pm||'',r.site||'',r.note||'']));await saveXlsx('Справочник проектов',aoa,'spravochnik-proektov.xlsx')};
 };
 function openRef(name){
   const isNew=!name;const r=isNew?{name:'',status:'План',counts:{},src:'new'}:refMerged(name);const canEdit=S.canWrite&&S.db;const dis=canEdit?'':'disabled';
@@ -645,7 +645,6 @@ function openRef(name){
       <div class="row-f">${TYPES.map(t=>`<label class="f"><span><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(${TVAR[t]})"></span> ${t}</span><input type="number" min="0" step="1" id="rfC-${TYPES.indexOf(t)}" value="${(r.counts||{})[t]??''}" ${dis}></label>`).join('')}</div>
       <div class="row-f" style="margin-top:12px"><label class="f">Всего блоков в проекте<input type="number" min="0" id="rfTotal" value="${r.total??''}" ${dis}></label>
         <label class="f">Квартир в проекте<input type="number" min="0" id="rfApts" value="${r.apts??''}" ${dis}></label>
-        <label class="f">Объём завода<input type="number" min="0" id="rfFactory" value="${r.factory??''}" ${dis}></label>
         <div class="f"><span>Сумма по типам</span><b id="rfSum" style="font-size:18px;font-family:var(--f-head)">0</b></div>
         ${canEdit?'<button type="button" id="rfUseSum" class="ghost">Взять сумму как «Всего»</button>':''}</div>
       <div class="note" style="margin-top:6px">Если секции заполнены, итоги считаются автоматически. «Всего» может быть больше суммы по типам, если часть блоков делают не на заводе.</div></div>
@@ -663,21 +662,21 @@ function openRef(name){
   TYPES.forEach((t,i)=>$('#rfC-'+i).oninput=sum);
   /* секции */
   let secs=(r.secs||[]).map(x=>Object.assign({},x)).sort((a,b)=>a.n-b.n);
-  const SF=[['floors','Этажей',1,17],['ob','ОБ на эт.'],['sob','СОБ на эт.'],['pmk','ПМК на эт.'],['kol','Колпак тех.эт.'],['sbBase','СБ подвал'],['sbRoof','СБ кровля'],['apts','Квар&shy;тир']];
+  const SF=[['floors','Этажей',1,17],['ob','ОБ на эт.'],['sob','СОБ на эт.'],['pmk','ПМК на эт.'],['kol','Колпак тех.эт.'],['sbBase','СБ подвал'],['sbRoof','СБ кровля']];
   const phold={kol:x=>nz(x.ob)||'',sbRoof:()=>SB_ROOF};
   const drawPick=()=>document.querySelectorAll('#rfSecPick button').forEach(b=>b.classList.toggle('on',secs.some(x=>x.n===+b.dataset.n)));
   const applyTotals=()=>{
     const has=secs.length>0;$('#rfCalcSrc').textContent=has?'считается по секциям':'шт., вводится вручную';
     TYPES.forEach((t,i)=>{const el=$('#rfC-'+i);el.readOnly=has||!canEdit;if(has)el.value=secTotals(secs).counts[t]||''});
-    if(has){const tt=secTotals(secs);$('#rfApts').value=tt.apts||'';$('#rfApts').readOnly=true;if(document.activeElement!==$('#rfSections'))$('#rfSections').value=secs.map(x=>x.n).join(', ');
+    if(has){const tt=secTotals(secs);if(document.activeElement!==$('#rfSections'))$('#rfSections').value=secs.map(x=>x.n).join(', ');
       const sm=sum();const tot=$('#rfTotal');if(!tot.dataset.manual)tot.value=sm||''}
-    else{$('#rfApts').readOnly=!canEdit;sum()}};
+    else{sum()}};
   const drawTbl=()=>{const t=$('#rfSecTbl');
     if(!secs.length){t.innerHTML='<tbody><tr><td class="muted">Секции не отмечены — итоги можно ввести вручную ниже</td></tr></tbody>';applyTotals();return}
     const tt=secTotals(secs);
     t.innerHTML=`<thead><tr><th class="l">Секция</th>${SF.map(([k,l])=>`<th>${l}</th>`).join('')}${TYPES.map(x=>`<th>${x}</th>`).join('')}<th>Всего</th></tr></thead><tbody>`+
       secs.map((x,i)=>{const k=secCalc(x);return `<tr><td class="l"><b>${x.n}</b></td>${SF.map(([f,l,mn,mx])=>`<td><input type="number" min="${mn||0}" ${mx?'max="'+mx+'"':''} step="1" data-i="${i}" data-k="${f}" value="${x[f]??''}" placeholder="${phold[f]?phold[f](x):''}" ${dis} style="width:50px;padding:5px 4px;text-align:right" aria-label="Секция ${x.n}: ${l}"></td>`).join('')}${TYPES.map(y=>`<td>${k[y]?fmt(k[y]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(TYPES.reduce((a,y)=>a+(k[y]||0),0))}</b></td></tr>`}).join('')+
-      `<tr><td class="l"><b>Итого</b></td>${SF.map(([f])=>`<td>${f==='apts'?'<b>'+fmt(tt.apts)+'</b>':''}</td>`).join('')}${TYPES.map(y=>`<td><b>${fmt(tt.counts[y])}</b></td>`).join('')}<td><b>${fmt(TYPES.reduce((a,y)=>a+tt.counts[y],0))}</b></td></tr></tbody>`;
+      `<tr><td class="l"><b>Итого</b></td>${SF.map(()=>'<td></td>').join('')}${TYPES.map(y=>`<td><b>${fmt(tt.counts[y])}</b></td>`).join('')}<td><b>${fmt(TYPES.reduce((a,y)=>a+tt.counts[y],0))}</b></td></tr></tbody>`;
     t.querySelectorAll('input[data-k]').forEach(el=>el.onchange=el.oninput=()=>{const x=secs[+el.dataset.i],f=el.dataset.k;let v=el.value;
       if(f==='floors'&&v!==''&&+v>17){v='17';el.value=v}x[f]=v===''?'':+v;
       updateRow()});
@@ -687,16 +686,16 @@ function openRef(name){
     t.querySelectorAll('tbody tr').forEach((tr,i)=>{const cells=tr.children;const off=1+SF.length;
       if(i<secs.length){const k=secCalc(secs[i]);TYPES.forEach((y,j)=>cells[off+j].innerHTML=k[y]?fmt(k[y]):'<span class="muted">·</span>');cells[off+TYPES.length].innerHTML='<b>'+fmt(TYPES.reduce((a,y)=>a+(k[y]||0),0))+'</b>';
         const kc=tr.querySelector('input[data-k="kol"]');if(kc)kc.placeholder=nz(secs[i].ob)||''}
-      else{SF.forEach(([f],j)=>{if(f==='apts')cells[1+j].innerHTML='<b>'+fmt(tt.apts)+'</b>'});TYPES.forEach((y,j)=>cells[off+j].innerHTML='<b>'+fmt(tt.counts[y])+'</b>');cells[off+TYPES.length].innerHTML='<b>'+fmt(TYPES.reduce((a,y)=>a+tt.counts[y],0))+'</b>'}});
+      else{TYPES.forEach((y,j)=>cells[off+j].innerHTML='<b>'+fmt(tt.counts[y])+'</b>');cells[off+TYPES.length].innerHTML='<b>'+fmt(TYPES.reduce((a,y)=>a+tt.counts[y],0))+'</b>'}});
     applyTotals()};
   document.querySelectorAll('#rfSecPick button').forEach(b=>b.onclick=()=>{if(!canEdit)return;const n=+b.dataset.n,ix=secs.findIndex(x=>x.n===n);
     if(ix>=0){const x=secs[ix];const filled=SF.some(([f])=>x[f]!==''&&x[f]!=null);if(filled&&b.dataset.c!=='1'){b.dataset.c='1';toast('Секция '+n+' заполнена — нажмите ещё раз, чтобы убрать');setTimeout(()=>delete b.dataset.c,3000);return}secs.splice(ix,1)}
-    else{if(secs.length>=SEC_MAX){toast('Не больше '+SEC_MAX+' секций в проекте');return}secs.push({n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:'',apts:''});secs.sort((a,b)=>a.n-b.n)}
+    else{if(secs.length>=SEC_MAX){toast('Не больше '+SEC_MAX+' секций в проекте');return}secs.push({n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:''});secs.sort((a,b)=>a.n-b.n)}
     drawPick();drawTbl()});
   $('#rfTotal').oninput=()=>{$('#rfTotal').dataset.manual='1'};
   $('#rfSections').onchange=()=>{if(!canEdit)return;const nums=[...new Set(($('#rfSections').value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=SEC_NUM))].sort((a,b)=>a-b);
     if(!nums.length)return;if(nums.length>SEC_MAX){toast('Не больше '+SEC_MAX+' секций в проекте');nums.length=SEC_MAX}
-    secs=nums.map(n=>secs.find(x=>x.n===n)||{n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:'',apts:''});drawPick();drawTbl()};
+    secs=nums.map(n=>secs.find(x=>x.n===n)||{n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:''});drawPick();drawTbl()};
   if(r.total!=null&&r.secs&&r.secs.length&&+r.total!==TYPES.reduce((a,y)=>a+secTotals(r.secs).counts[y],0))$('#rfTotal').dataset.manual='1';
   drawPick();drawTbl();
   const us=$('#rfUseSum');if(us)us.onclick=()=>{$('#rfTotal').value=sum()};
@@ -706,7 +705,7 @@ function openRef(name){
     const badF=secs.find(x=>!nz(x.floors));if(badF){toast('Укажите этажность секции '+badF.n);return}
     const counts={};TYPES.forEach((t,i)=>{const v=$('#rfC-'+i).value;if(v!=='')counts[t]=+v});
     const numOrNull=v=>v===''?null:+v;
-    const doc={name:nm,status:$('#rfStatus').value,sections:$('#rfSections').value.trim(),crane:$('#rfCrane').value.trim(),counts,total:numOrNull($('#rfTotal').value),factory:numOrNull($('#rfFactory').value),
+    const doc={name:nm,status:$('#rfStatus').value,sections:$('#rfSections').value.trim(),crane:$('#rfCrane').value.trim(),counts,total:numOrNull($('#rfTotal').value),factory:r.factory??null,
       sales:$('#rfSales').value,keys:$('#rfKeys').value,prodStart:$('#rfPS').value,prodEnd:$('#rfPE').value,mountStart:$('#rfMS').value,mountEnd:$('#rfME').value,
       pm:$('#rfPm').value.trim(),site:$('#rfSite').value.trim(),note:$('#rfNote').value.trim(),
       secs:secs.map(x=>{const o={n:x.n};SF.forEach(([f])=>o[f]=x[f]===''||x[f]==null?'':+x[f]);return o}),apts:numOrNull($('#rfApts').value),by:S.uid||'',at:new Date().toISOString()};
