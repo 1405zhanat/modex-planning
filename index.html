@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#rfSecTbl.sec-tbl th,#rfSecTbl.sec-tbl td{padding:4px 5px;font-size:12px;white-space:nowrap}#rfSecTbl.sec-tbl th{white-space:normal;line-height:1.15;min-width:44px}
+</style></head><body>
 <title>ОБД Модекс · Планирование</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -587,12 +588,17 @@ function refDefault(name){
   else if(!p.plan&&me&&me<today)status='Завершён';
   else if((p.mounted||0)>0||(me&&sc.mountStart&&sc.mountStart<=today&&me>=today&&(p.fact||0)>0))status='Монтаж';
   else if((p.fact||0)>0||(sc.prodStart&&sc.prodStart<=today&&(!pe||pe>=today)))status='Производство';
-  return {name,status,sections:sc.sections||'',counts,total:plan,factory:sc.factory||null,crane:sc.crane||'',
+  return {name,status,sections:sc.sections||'',counts,total:plan,apts:null,secs:[],factory:sc.factory||null,crane:sc.crane||'',
     prodStart:sc.prodStart||minD('prodStart')||pm.start||'',prodEnd:sc.prodEnd||maxD('prodEnd')||pm.end||'',
     mountStart:sc.mountStart||minD('mountStart')||'',mountEnd:sc.mountEnd||maxD('mountEnd')||'',
     sales:sc.sales||pm.sales||'',keys:pm.keys||'',pm:pm.pm||'',site:pm.site||'',note:p.note||''};
 }
 function refMerged(name){const d=refDefault(name),r=refFind(name);if(!r)return Object.assign(d,{src:'excel'});const m=Object.assign({},d,r);m.counts=Object.assign({},d.counts,r.counts||{});m.src='edited';return m}
+/* расчёт блоков по секциям: этажи × блоков на этаже; колпаки (тех. этаж) = ОБ на этаже; СБ = подвал + кровля (2) */
+const SEC_MAX=7,SEC_NUM=15,SB_ROOF=2;
+const nz=v=>(v===''||v==null||isNaN(+v))?0:+v;
+function secCalc(x){const f=nz(x.floors);return {'ОБ':f*nz(x.ob),'СОБ':f*nz(x.sob),'ПМК':f*nz(x.pmk),'Колпак':(x.kol===''||x.kol==null)?nz(x.ob):nz(x.kol),'СБ':nz(x.sbBase)+((x.sbRoof===''||x.sbRoof==null)?SB_ROOF:nz(x.sbRoof))}}
+function secTotals(secs){const c={};TYPES.forEach(t=>c[t]=0);let apts=0;(secs||[]).forEach(x=>{const k=secCalc(x);TYPES.forEach(t=>c[t]+=k[t]||0);apts+=nz(x.apts)});return {counts:c,apts}}
 function refNames(){return [...new Set([...S.base.projects.map(p=>p.name),...S.base.projectTypes.map(p=>p.project),...S.base.schedule.items.map(s=>s.project),...Object.values(S.ref).map(r=>r.name).filter(Boolean)])].filter(n=>n&&!SPECIAL.has(n))}
 function refPanel(name){const r=refMerged(name);const c=r.counts||{};if(!TYPES.some(t=>c[t])&&!refTotal(r))return '';
   return `<div class="panel"><h2>Блоки по справочнику <small>${r.src==='edited'?'изменено в справочнике':'из данных Excel'}</small></h2><div class="tw"><table><thead><tr>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th></tr></thead><tbody><tr>${TYPES.map(t=>`<td>${c[t]?fmt(c[t]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(refTotal(r))}</b></td></tr></tbody></table></div></div>`}
@@ -608,8 +614,8 @@ V.spravochnik=function(){
    `<input id="rQ" placeholder="Поиск проекта" value="${esc(S.rQ||'')}" aria-label="Поиск проекта"><div class="seg" id="rF">${[['act','Действующие'],['done','Завершённые'],['edit','Изменённые'],['all','Все']].map(([k,l])=>`<button data-f="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div>${canEdit?'<button class="pri" id="rAdd">Добавить проект</button>':''}${S.dl?'<button id="rXls">Скачать (.xlsx)</button>':''}`)+
   `<div class="kpis">${TYPES.map(t=>`<div class="kpi"><div class="lbl"><span class="sw" style="background:var(${TVAR[t]})"></span>${t}</div><div class="v">${fmt(sumT[t])}</div><div class="sub"><span>в действующих проектах</span></div></div>`).join('')}</div>
   <div class="panel"><h2>${list.length} проектов <small>${canEdit?'нажмите строку, чтобы изменить данные':'только просмотр'}</small></h2>
-  <div class="tw"><table><thead><tr><th>Проект</th><th class="l">Статус</th><th class="l">Секции</th>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th><th class="l">Кран</th><th class="l">Производство</th><th class="l">Монтаж</th><th class="l">РП</th><th class="l">Источник</th></tr></thead><tbody>
-  ${list.map(r=>`<tr class="click" data-ref="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td class="l">${stPill(r.status)}</td><td class="l muted">${esc(r.sections||'')}</td>${TYPES.map(t=>`<td>${(r.counts||{})[t]?fmt(r.counts[t]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(refTotal(r)||null)}</b></td><td class="l">${esc(r.crane||'')}</td><td class="l">${r.prodStart?dru(r.prodStart)+' — '+dru(r.prodEnd):'<span class="muted">—</span>'}</td><td class="l">${r.mountStart?dru(r.mountStart)+' — '+dru(r.mountEnd):'<span class="muted">—</span>'}</td><td class="l">${esc(r.pm||'')}</td><td class="l">${r.src==='edited'?'<span class="pill warn">изменено</span>':'<span class="pill n">Excel</span>'}</td></tr>`).join('')||`<tr><td colspan="${TYPES.length+10}" class="muted">Ничего не найдено</td></tr>`}
+  <div class="tw"><table><thead><tr><th>Проект</th><th class="l">Статус</th><th class="l">Секции</th>${TYPES.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th><th>Квартир</th><th class="l">Кран</th><th class="l">Производство</th><th class="l">Монтаж</th><th class="l">РП</th><th class="l">Источник</th></tr></thead><tbody>
+  ${list.map(r=>`<tr class="click" data-ref="${esc(r.name)}"><td><b>${esc(r.name)}</b></td><td class="l">${stPill(r.status)}</td><td class="l muted">${esc(r.sections||'')}</td>${TYPES.map(t=>`<td>${(r.counts||{})[t]?fmt(r.counts[t]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(refTotal(r)||null)}</b></td><td>${r.apts?fmt(r.apts):'<span class="muted">·</span>'}</td><td class="l">${esc(r.crane||'')}</td><td class="l">${r.prodStart?dru(r.prodStart)+' — '+dru(r.prodEnd):'<span class="muted">—</span>'}</td><td class="l">${r.mountStart?dru(r.mountStart)+' — '+dru(r.mountEnd):'<span class="muted">—</span>'}</td><td class="l">${esc(r.pm||'')}</td><td class="l">${r.src==='edited'?'<span class="pill warn">изменено</span>':'<span class="pill n">Excel</span>'}</td></tr>`).join('')||`<tr><td colspan="${TYPES.length+11}" class="muted">Ничего не найдено</td></tr>`}
   </tbody></table></div><div class="note" style="margin-top:8px">«Excel» — данные взяты из листов «Остаток», «Проекты» и «План производство+краны». После правки строка помечается «изменено», и новые цифры используются в разделе «Проекты».</div></div>`;
 };
 V.spravochnik.after=function(){
@@ -617,7 +623,7 @@ V.spravochnik.after=function(){
   const q=$('#rQ');q.oninput=()=>{S.rQ=q.value;clearTimeout(q.t);q.t=setTimeout(()=>{render();const e=$('#rQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
   document.querySelectorAll('[data-ref]').forEach(r=>r.onclick=()=>openRef(r.dataset.ref));
   const a=$('#rAdd');if(a)a.onclick=()=>openRef(null);
-  const x=$('#rXls');if(x)x.onclick=async()=>{const rows=refNames().map(refMerged);const aoa=[['Проект','Статус','Секции',...TYPES,'Всего блоков','Объём завода','Кран','Старт продаж','Начало производства','Окончание производства','Начало монтажа','Окончание монтажа','Передача ключей','РП','Участок','Примечание']].concat(rows.map(r=>[r.name,r.status,r.sections||'',...TYPES.map(t=>(r.counts||{})[t]||0),refTotal(r)||'',r.factory||'',r.crane||'',r.sales||'',r.prodStart||'',r.prodEnd||'',r.mountStart||'',r.mountEnd||'',r.keys||'',r.pm||'',r.site||'',r.note||'']));await saveXlsx('Справочник проектов',aoa,'spravochnik-proektov.xlsx')};
+  const x=$('#rXls');if(x)x.onclick=async()=>{const rows=refNames().map(refMerged);const aoa=[['Проект','Статус','Секции',...TYPES,'Всего блоков','Квартир','Объём завода','Кран','Старт продаж','Начало производства','Окончание производства','Начало монтажа','Окончание монтажа','Передача ключей','РП','Участок','Примечание']].concat(rows.map(r=>[r.name,r.status,r.sections||'',...TYPES.map(t=>(r.counts||{})[t]||0),refTotal(r)||'',r.apts||'',r.factory||'',r.crane||'',r.sales||'',r.prodStart||'',r.prodEnd||'',r.mountStart||'',r.mountEnd||'',r.keys||'',r.pm||'',r.site||'',r.note||'']));await saveXlsx('Справочник проектов',aoa,'spravochnik-proektov.xlsx')};
 };
 function openRef(name){
   const isNew=!name;const r=isNew?{name:'',status:'План',counts:{},src:'new'}:refMerged(name);const canEdit=S.canWrite&&S.db;const dis=canEdit?'':'disabled';
@@ -628,18 +634,24 @@ function openRef(name){
     <div class="panel"><h2>Проект</h2><div class="grid g2">
       ${inp('rfName','Название ЖК / очереди',r.name,'text',isNew?'required placeholder="Parkland WAY K"':'readonly')}
       <label class="f">Статус<select id="rfStatus" ${dis}>${STATUSES.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select></label>
-      ${inp('rfSections','Секции',r.sections,'text','placeholder="S1,S2,S3"')}
+      ${inp('rfSections','Секции',r.sections,'text','placeholder="заполнится по отмеченным секциям"')}
       ${inp('rfCrane','Кран',r.crane,'text','placeholder="546"')}
+      ${inp('rfSales','Старт продаж',r.sales,'date')}
     </div></div>
-    <div class="panel"><h2>Количество блоков <small>шт., изготавливает завод</small></h2>
+    <div class="panel"><h2>Секции <small>отметьте секции проекта (не больше ${SEC_MAX}), затем этажность и блоки на этаже</small></h2>
+      <div class="seg" id="rfSecPick" role="group" aria-label="Секции проекта">${Array.from({length:SEC_NUM},(_,i)=>i+1).map(n=>`<button type="button" data-n="${n}" ${dis}>${n}</button>`).join('')}</div>
+      <div class="tw" style="margin-top:12px"><table id="rfSecTbl" class="sec-tbl"></table></div>
+      <div class="note" style="margin-top:6px">ОБ, СОБ, ПМК = этажей × штук на этаже. Колпаки (тех. этаж) = ОБ на этаже, если не указано иначе. СБ = подвал + кровля (по умолчанию ${SB_ROOF} шт.).</div></div>
+    <div class="panel"><h2>Итого по проекту <small id="rfCalcSrc">шт.</small></h2>
       <div class="row-f">${TYPES.map(t=>`<label class="f"><span><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(${TVAR[t]})"></span> ${t}</span><input type="number" min="0" step="1" id="rfC-${TYPES.indexOf(t)}" value="${(r.counts||{})[t]??''}" ${dis}></label>`).join('')}</div>
       <div class="row-f" style="margin-top:12px"><label class="f">Всего блоков в проекте<input type="number" min="0" id="rfTotal" value="${r.total??''}" ${dis}></label>
+        <label class="f">Квартир в проекте<input type="number" min="0" id="rfApts" value="${r.apts??''}" ${dis}></label>
         <label class="f">Объём завода<input type="number" min="0" id="rfFactory" value="${r.factory??''}" ${dis}></label>
         <div class="f"><span>Сумма по типам</span><b id="rfSum" style="font-size:18px;font-family:var(--f-head)">0</b></div>
         ${canEdit?'<button type="button" id="rfUseSum" class="ghost">Взять сумму как «Всего»</button>':''}</div>
-      <div class="note" style="margin-top:6px">«Всего» может быть больше суммы по типам, если часть блоков делают не на заводе.</div></div>
-    <div class="panel"><h2>Сроки</h2><div class="grid g2">
-      ${inp('rfSales','Старт продаж',r.sales,'date')}${inp('rfKeys','Передача ключей',r.keys,'date')}
+      <div class="note" style="margin-top:6px">Если секции заполнены, итоги считаются автоматически. «Всего» может быть больше суммы по типам, если часть блоков делают не на заводе.</div></div>
+    <div class="panel"><h2>Следующий этап: производство и монтаж <small>заполняется после справочника</small></h2><div class="grid g2">
+      ${inp('rfKeys','Передача ключей',r.keys,'date')}<div></div>
       ${inp('rfPS','Начало производства',r.prodStart,'date')}${inp('rfPE','Окончание производства',r.prodEnd,'date')}
       ${inp('rfMS','Начало монтажа',r.mountStart,'date')}${inp('rfME','Окончание монтажа',r.mountEnd,'date')}
     </div></div>
@@ -650,15 +662,52 @@ function openRef(name){
   const close=()=>{$('#drawerRoot').innerHTML=''};$('#dBg').onclick=close;$('#dClose').onclick=close;
   const sum=()=>{const v=TYPES.reduce((s,t,i)=>s+(+$('#rfC-'+i).value||0),0);$('#rfSum').textContent=fmt(v);return v};sum();
   TYPES.forEach((t,i)=>$('#rfC-'+i).oninput=sum);
+  /* секции */
+  let secs=(r.secs||[]).map(x=>Object.assign({},x)).sort((a,b)=>a.n-b.n);
+  const SF=[['floors','Этажей',1,17],['ob','ОБ на эт.'],['sob','СОБ на эт.'],['pmk','ПМК на эт.'],['kol','Колпак тех.эт.'],['sbBase','СБ подвал'],['sbRoof','СБ кровля'],['apts','Квар&shy;тир']];
+  const phold={kol:x=>nz(x.ob)||'',sbRoof:()=>SB_ROOF};
+  const drawPick=()=>document.querySelectorAll('#rfSecPick button').forEach(b=>b.classList.toggle('on',secs.some(x=>x.n===+b.dataset.n)));
+  const applyTotals=()=>{
+    const has=secs.length>0;$('#rfCalcSrc').textContent=has?'считается по секциям':'шт., вводится вручную';
+    TYPES.forEach((t,i)=>{const el=$('#rfC-'+i);el.readOnly=has||!canEdit;if(has)el.value=secTotals(secs).counts[t]||''});
+    if(has){const tt=secTotals(secs);$('#rfApts').value=tt.apts||'';$('#rfApts').readOnly=true;$('#rfSections').value=secs.map(x=>x.n).join(', ');$('#rfSections').readOnly=true;
+      const sm=sum();const tot=$('#rfTotal');if(!tot.dataset.manual)tot.value=sm||''}
+    else{$('#rfApts').readOnly=!canEdit;$('#rfSections').readOnly=!canEdit;sum()}};
+  const drawTbl=()=>{const t=$('#rfSecTbl');
+    if(!secs.length){t.innerHTML='<tbody><tr><td class="muted">Секции не отмечены — итоги можно ввести вручную ниже</td></tr></tbody>';applyTotals();return}
+    const tt=secTotals(secs);
+    t.innerHTML=`<thead><tr><th class="l">Секция</th>${SF.map(([k,l])=>`<th>${l}</th>`).join('')}${TYPES.map(x=>`<th>${x}</th>`).join('')}<th>Всего</th></tr></thead><tbody>`+
+      secs.map((x,i)=>{const k=secCalc(x);return `<tr><td class="l"><b>${x.n}</b></td>${SF.map(([f,l,mn,mx])=>`<td><input type="number" min="${mn||0}" ${mx?'max="'+mx+'"':''} step="1" data-i="${i}" data-k="${f}" value="${x[f]??''}" placeholder="${phold[f]?phold[f](x):''}" ${dis} style="width:50px;padding:5px 4px;text-align:right" aria-label="Секция ${x.n}: ${l}"></td>`).join('')}${TYPES.map(y=>`<td>${k[y]?fmt(k[y]):'<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(TYPES.reduce((a,y)=>a+(k[y]||0),0))}</b></td></tr>`}).join('')+
+      `<tr><td class="l"><b>Итого</b></td>${SF.map(([f])=>`<td>${f==='apts'?'<b>'+fmt(tt.apts)+'</b>':''}</td>`).join('')}${TYPES.map(y=>`<td><b>${fmt(tt.counts[y])}</b></td>`).join('')}<td><b>${fmt(TYPES.reduce((a,y)=>a+tt.counts[y],0))}</b></td></tr></tbody>`;
+    t.querySelectorAll('input[data-k]').forEach(el=>el.onchange=el.oninput=()=>{const x=secs[+el.dataset.i],f=el.dataset.k;let v=el.value;
+      if(f==='floors'&&v!==''&&+v>17){v='17';el.value=v}x[f]=v===''?'':+v;
+      updateRow()});
+    applyTotals()};
+  const updateRow=()=>{ // пересчёт без перерисовки полей ввода (чтобы не терять фокус)
+    const t=$('#rfSecTbl');const tt=secTotals(secs);
+    t.querySelectorAll('tbody tr').forEach((tr,i)=>{const cells=tr.children;const off=1+SF.length;
+      if(i<secs.length){const k=secCalc(secs[i]);TYPES.forEach((y,j)=>cells[off+j].innerHTML=k[y]?fmt(k[y]):'<span class="muted">·</span>');cells[off+TYPES.length].innerHTML='<b>'+fmt(TYPES.reduce((a,y)=>a+(k[y]||0),0))+'</b>';
+        const kc=tr.querySelector('input[data-k="kol"]');if(kc)kc.placeholder=nz(secs[i].ob)||''}
+      else{SF.forEach(([f],j)=>{if(f==='apts')cells[1+j].innerHTML='<b>'+fmt(tt.apts)+'</b>'});TYPES.forEach((y,j)=>cells[off+j].innerHTML='<b>'+fmt(tt.counts[y])+'</b>');cells[off+TYPES.length].innerHTML='<b>'+fmt(TYPES.reduce((a,y)=>a+tt.counts[y],0))+'</b>'}});
+    applyTotals()};
+  document.querySelectorAll('#rfSecPick button').forEach(b=>b.onclick=()=>{if(!canEdit)return;const n=+b.dataset.n,ix=secs.findIndex(x=>x.n===n);
+    if(ix>=0){const x=secs[ix];const filled=SF.some(([f])=>x[f]!==''&&x[f]!=null);if(filled&&b.dataset.c!=='1'){b.dataset.c='1';toast('Секция '+n+' заполнена — нажмите ещё раз, чтобы убрать');setTimeout(()=>delete b.dataset.c,3000);return}secs.splice(ix,1)}
+    else{if(secs.length>=SEC_MAX){toast('Не больше '+SEC_MAX+' секций в проекте');return}secs.push({n,floors:'',ob:'',sob:'',pmk:'',kol:'',sbBase:'',sbRoof:'',apts:''});secs.sort((a,b)=>a.n-b.n)}
+    drawPick();drawTbl()});
+  $('#rfTotal').oninput=()=>{$('#rfTotal').dataset.manual='1'};
+  if(r.total!=null&&r.secs&&r.secs.length&&+r.total!==TYPES.reduce((a,y)=>a+secTotals(r.secs).counts[y],0))$('#rfTotal').dataset.manual='1';
+  drawPick();drawTbl();
   const us=$('#rfUseSum');if(us)us.onclick=()=>{$('#rfTotal').value=sum()};
   const rs=$('#rfReset');if(rs)rs.onclick=async()=>{if(rs.dataset.c!=='1'){rs.dataset.c='1';rs.textContent='Нажмите ещё раз для подтверждения';return}try{await S.db.doc('refProjects/'+refFind(r.name).id).delete();toast('Изменения по '+r.name+' удалены');close()}catch(e){dbErr(e)}};
   $('#refForm').onsubmit=async e=>{e.preventDefault();if(!canEdit)return;const nm=$('#rfName').value.trim();if(!nm){toast('Укажите название проекта');return}
     if(isNew&&refNames().some(n=>n.toLowerCase()===nm.toLowerCase())){toast('Проект «'+nm+'» уже есть в справочнике');return}
+    const badF=secs.find(x=>!nz(x.floors));if(badF){toast('Укажите этажность секции '+badF.n);return}
     const counts={};TYPES.forEach((t,i)=>{const v=$('#rfC-'+i).value;if(v!=='')counts[t]=+v});
     const numOrNull=v=>v===''?null:+v;
     const doc={name:nm,status:$('#rfStatus').value,sections:$('#rfSections').value.trim(),crane:$('#rfCrane').value.trim(),counts,total:numOrNull($('#rfTotal').value),factory:numOrNull($('#rfFactory').value),
       sales:$('#rfSales').value,keys:$('#rfKeys').value,prodStart:$('#rfPS').value,prodEnd:$('#rfPE').value,mountStart:$('#rfMS').value,mountEnd:$('#rfME').value,
-      pm:$('#rfPm').value.trim(),site:$('#rfSite').value.trim(),note:$('#rfNote').value.trim(),by:S.uid||'',at:new Date().toISOString()};
+      pm:$('#rfPm').value.trim(),site:$('#rfSite').value.trim(),note:$('#rfNote').value.trim(),
+      secs:secs.map(x=>{const o={n:x.n};SF.forEach(([f])=>o[f]=x[f]===''||x[f]==null?'':+x[f]);return o}),apts:numOrNull($('#rfApts').value),by:S.uid||'',at:new Date().toISOString()};
     const id=(refFind(nm)||{}).id||refId(nm);
     try{await S.db.doc('refProjects/'+id).set(doc);toast('Справочник обновлён: '+nm);close()}catch(er){dbErr(er)}};
 }
