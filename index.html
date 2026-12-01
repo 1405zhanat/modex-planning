@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#rfSecTbl.sec-tbl th,#rfSecTbl.sec-tbl td{padding:4px 5px;font-size:12px;white-space:nowrap}#rfSecTbl.sec-tbl th{white-space:normal;line-height:1.15;min-width:44px}
+.cap-t th,.cap-t td{padding:4px 6px;font-size:12px;white-space:nowrap}.cap-t input[type=number]{-moz-appearance:textfield;appearance:textfield;min-width:46px}.cap-t input[type=number]::-webkit-inner-spin-button,.cap-t input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.cap-t td .muted{font-size:11px}
 </style></head><body>
 <title>ОБД Модекс · Планирование</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -11,7 +12,7 @@
   --fg:#0f1f36; --fg2:#43566f; --fg3:#7488a3;
   --accent:#1f5fd6; --accent-soft:#e1ebfb; --accent-fg:#ffffff;
   --good:#1f8a4c; --good-soft:#e1f3e8; --warn:#b66a00; --warn-soft:#fbeed8; --bad:#c23b2f; --bad-soft:#f9e3e0;
-  --c-ob:#1747a6; --c-sob:#13907f; --c-pmk:#8a5bd0; --c-sb:#d08a1c; --c-kol:#c4506e;
+  --c-ob:#1747a6; --c-sob:#13907f; --c-pmk:#8a5bd0; --c-smk:#5b6b7f; --c-sb:#d08a1c; --c-kol:#c4506e;
   --rail:#0d2a57; --rail-fg:#c5d5ee; --rail-active:#173a72;
   --f-head:"Manrope","IBM Plex Sans",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -23,14 +24,14 @@
   --fg:#e3ebf7; --fg2:#a3b5cf; --fg3:#6f84a3;
   --accent:#5d9bff; --accent-soft:#16294a; --accent-fg:#08111f;
   --good:#4cc283; --good-soft:#163526; --warn:#e8a03a; --warn-soft:#3a2c14; --bad:#ef6f62; --bad-soft:#3d1e1b;
-  --c-ob:#7aa8ff; --c-sob:#3cc4b0; --c-pmk:#b58cf0; --c-sb:#e7aa4a; --c-kol:#e57f99;
+  --c-ob:#7aa8ff; --c-sob:#3cc4b0; --c-pmk:#b58cf0; --c-smk:#9fb0c4; --c-sb:#e7aa4a; --c-kol:#e57f99;
   --rail:#071022; --rail-fg:#a9bcd8; --rail-active:#12264a; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b1424; --panel:#111d31; --panel2:#15233a; --line:#24375a; --line2:#1b2b47;
   --fg:#e3ebf7; --fg2:#a3b5cf; --fg3:#6f84a3;
   --accent:#5d9bff; --accent-soft:#16294a; --accent-fg:#08111f;
   --good:#4cc283; --good-soft:#163526; --warn:#e8a03a; --warn-soft:#3a2c14; --bad:#ef6f62; --bad-soft:#3d1e1b;
-  --c-ob:#7aa8ff; --c-sob:#3cc4b0; --c-pmk:#b58cf0; --c-sb:#e7aa4a; --c-kol:#e57f99;
+  --c-ob:#7aa8ff; --c-sob:#3cc4b0; --c-pmk:#b58cf0; --c-smk:#9fb0c4; --c-sb:#e7aa4a; --c-kol:#e57f99;
   --rail:#071022; --rail-fg:#a9bcd8; --rail-active:#12264a; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -268,6 +269,7 @@ tr[data-hc]{cursor:pointer}
       <a href="#spravochnik" data-v="spravochnik">Справочник проектов <span class="k">5</span></a>
       <a href="#krany" data-v="krany">Движение кранов <span class="k">6</span></a>
       <a href="#grafik" data-v="grafik">График и загрузка <span class="k">7</span></a>
+      <a href="#moshchnost" data-v="moshchnost">Мощность завода</a>
       <a href="#otgruzka" data-v="otgruzka">Отгрузка и монтаж <span class="k">8</span></a>
       <a href="#zhurnal" data-v="zhurnal">Журнал блоков <span class="k">9</span></a>
       <a href="#zadachi" data-v="zadachi">Задачи <span class="k">0</span></a>
@@ -292,9 +294,9 @@ tr[data-hc]{cursor:pointer}
 <script>
 (function(){
 "use strict";
-const TYPES=['ОБ','СОБ','ПМК','СБ','Колпак'];
+const TYPES=['ОБ','СОБ','ПМК','СМК','СБ','Колпак'];
 const TYPE_NAME={'ОБ':'Объёмные блоки','СОБ':'Спец. ОБ','ПМК':'Сборка ПМК','СБ':'Сборные блоки','Колпак':'Колпаки ТК'};
-const TVAR={'ОБ':'--c-ob','СОБ':'--c-sob','ПМК':'--c-pmk','СБ':'--c-sb','Колпак':'--c-kol'};
+const TVAR={'ОБ':'--c-ob','СОБ':'--c-sob','ПМК':'--c-pmk','СМК':'--c-smk','СБ':'--c-sb','Колпак':'--c-kol'};
 const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MSH=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const SPECIAL=new Set(['брак','лишний','эксп','—']);
@@ -337,7 +339,7 @@ function scenario(){const sc=S.base.scenarios;let i=S.settings.scenario;if(i==nu
 function scenarioIdx(){return S.base.scenarios.indexOf(scenario())}
 function planFor(mk){
   const sc=scenario(),i=sc.months.indexOf(mk),o=(S.settings.planOverrides||{})[mk]||{};
-  const p={},base={};TYPES.forEach(t=>{base[t]=i>=0?(sc.plan[t][i]||0):0;p[t]=o[t]!=null&&o[t]!==''?+o[t]:base[t]});
+  const p={},base={};TYPES.forEach(t=>{base[t]=i>=0?((sc.plan[t]||[])[i]||0):0;p[t]=o[t]!=null&&o[t]!==''?+o[t]:base[t]});
   const wd=o.workdays!=null&&o.workdays!==''?+o.workdays:(i>=0?sc.workdays[i]:0);
   return {plan:p,base,workdays:wd,regime:(sc.regime&&i>=0?sc.regime[i]:'')||(mk>='2026-11'&&/5\/2/.test(sc.name)?'5/2':'6/1'),overridden:Object.keys(o).length>0};
 }
@@ -1387,7 +1389,7 @@ function hSubscribe(db){
 
 /* ---------- db ---------- */
 async function saveSettings(patch){Object.assign(S.settings,patch);if(!S.db||!S.canWrite)return;try{await S.db.doc('settings/main').set(Object.assign({},S.settings,{at:new Date().toISOString(),by:S.uid||''}))}catch(e){dbErr(e)}}
-function dbErr(e){console.error(e);if(e&&e.code==='invalid_argument'){S.canWrite=false;toast('Нет прав на запись. Попросите владельца выдать доступ «Участник» или выше.');render()}else if(e&&e.code==='quota_exceeded')toast('База заполнена: удалите старые импорты или записи.');else toast('Не сохранено: '+(e&&(e.message||e.code)||'ошибка'))}
+function dbErr(e){console.error(e);if(e&&e.code==='invalid_argument'){S.canWrite=false;toast('Нет прав на запись. Войдите на сайт или попросите администратора выдать роль editor.');render()}else if(e&&e.code==='quota_exceeded')toast('База заполнена: удалите старые импорты или записи.');else toast('Не сохранено: '+(e&&(e.message||e.code)||'ошибка'))}
 function setDb(state,txt){$('#dbDot').className='dot '+state;$('#dbState').textContent=txt}
 async function initDb(){
   if(!window.claude||!window.claude.use){setDb('off','База недоступна — только просмотр');S.canWrite=false;render();return}
@@ -1397,7 +1399,7 @@ async function initDb(){
   S.db=db;try{S.uid=user?await user.id():null}catch(e){}
   try{hSubscribe(db)}catch(e){console.error(e)}
   try{const c=user?await user.can('data.write'):null;if(c===false)S.canWrite=false}catch(e){}
-  let got=0;const need=11;const timer=setTimeout(()=>{if(got<need)setDb('wait','База отвечает медленно…')},10000);
+  let got=0;const need=12;const timer=setTimeout(()=>{if(got<need)setDb('wait','База отвечает медленно…')},10000);
   const done=()=>{got++;if(got>=need){clearTimeout(timer);setDb('ok',S.canWrite?'Общая база подключена':'База подключена, только просмотр')}};
   let rt=null;const rer=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!document.querySelector('main input:focus,main select:focus,main textarea:focus'))render();else S.dirty=true},120)};
   const col=(name,fn)=>{let first=true;db.collection(name).onSnapshot(s=>{fn(s);if(first&&!s.metadata.fromCache){first=false;done()}rer()},e=>{console.error(name,e);if(first){first=false;done()}})};
@@ -1408,12 +1410,151 @@ async function initDb(){
   col('cranes',s=>{S.kbo.cranes={};s.docs.forEach(d=>S.kbo.cranes[d.id]=Object.assign({id:d.id},d.data()))});
   col('craneProjects',s=>{S.kbo.projects={};s.docs.forEach(d=>S.kbo.projects[d.id]=d.data())});
   {let f1=true;db.doc('craneSettings/main').onSnapshot(d=>{S.kbo.settings=d.exists?d.data():null;if(f1&&!d.metadata.fromCache){f1=false;done()}rer()},e=>{if(f1){f1=false;done()}})}
+  col('capScen',s=>{S.cap={};s.docs.forEach(d=>S.cap[d.id]=d.data())});
   col('ship',s=>{S.ship={};s.docs.forEach(d=>S.ship[d.id]=d.data())});
   col('mount',s=>{S.mount={};s.docs.forEach(d=>S.mount[d.id]=d.data())});
   col('tasks',async s=>{S.tasks=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.at||'')<(a.at||'')?-1:1);const ids=[...new Set(S.tasks.map(t=>t.by).filter(Boolean))];if(user&&ids.length){try{S.profiles=await user.profiles(ids);rer()}catch(e){}}});
   let first=true;db.doc('settings/main').onSnapshot(d=>{if(d.exists){const v=d.data();S.settings={scenario:v.scenario,planOverrides:v.planOverrides||{}}}if(first&&!d.metadata.fromCache){first=false;done()}rer()},e=>{if(first){first=false;done()}});
 }
 document.addEventListener('focusout',()=>{if(S.dirty){S.dirty=false;setTimeout(()=>{if(!document.querySelector('main input:focus,main select:focus'))render()},50)}});
+
+/* ---------- Мощность завода: сценарии «а если…» ----------
+   Месячная мощность участка = выработка в сутки (по сменности) × рабочие дни × выход (%)
+                               − выработка одной машины × дни ремонта.
+   Рабочие дни = календарные по режиму (5/2, 6/1, 7/0) − праздники; можно задать вручную. */
+const CAP_REG=['5/2','6/1','7/0'];
+function capDefaultMonths(start,n){const out=[];let [y,m]=start.split('-').map(Number);for(let i=0;i<n;i++){out.push({m:y+'-'+String(m).padStart(2,'0'),regime:'5/2',shifts:3,hol:'',days:''});m++;if(m>12){m=1;y++}}return out}
+function capTemplate(){
+  const months=capDefaultMonths('2027-01',12);
+  ['2027-01','2027-02','2027-03'].forEach(x=>{const o=months.find(z=>z.m===x);o.regime='5/2'});
+  months.forEach(o=>{if(o.m>='2027-04')o.regime='6/1'});
+  const r1=[5,5,5,5,5,6,6,5,0,5,5,0],r2=[0,0,0,0,0,0,0,0,3,0,0,0];
+  return {name:'Шаблон 2027 по Excel (1 очередь)',note:'Выработка из файла «Мощность 2027»: 3 смены — ОБ 35, СОБ 5,5, СБ 1,4, колпак 2,6 в сутки; 2 смены — 27 / 4,2 / 1,07 / 2,03.',
+    months,lines:[
+      {id:'ob1',name:'Формование ОБ, 1 очередь (ФМ 1–10)',type:'ОБ',on:true,machines:10,rate:{1:'',2:27,3:35},from:'',pct:{},rep:r1},
+      {id:'sob1',name:'Формование СОБ, 1 очередь (ФМ 11–13)',type:'СОБ',on:true,machines:3,rate:{1:'',2:4.2,3:5.5},from:'',pct:{},rep:r2},
+      {id:'sb1',name:'Сборка СБ',type:'СБ',on:true,machines:1,rate:{1:'',2:1.07,3:1.4},from:'',pct:{},rep:[]},
+      {id:'kol1',name:'Формование колпак ТК',type:'Колпак',on:true,machines:1,rate:{1:'',2:2.03,3:2.6},from:'',pct:{},rep:[]},
+      {id:'pmk1',name:'Сборка ПМК (кассета)',type:'ПМК',on:false,machines:1,rate:{1:'',2:'',3:8},from:'2027-01',pct:{'2027-01':50,'2027-02':75},rep:[]},
+      {id:'ob2',name:'Формование ОБ, 2 очередь',type:'ОБ',on:false,machines:1,rate:{1:'',2:'',3:17},from:'2027-06',pct:{'2027-06':50,'2027-07':70},rep:[]},
+      {id:'sob2',name:'Формование СОБ, 2 очередь',type:'СОБ',on:false,machines:1,rate:{1:'',2:'',3:2},from:'2027-06',pct:{'2027-06':50,'2027-07':70},rep:[]},
+      {id:'smk1',name:'СМК (сборно-монолитный каркас)',type:'СМК',on:false,machines:1,rate:{1:'',2:'',3:''},from:'',pct:{},rep:[]}
+    ]};
+}
+function capHolSet(){const s=new Set();(S.base&&S.base.holidays||[]).forEach(h=>s.add(h[0]));return s}
+function capAutoDays(mo){const [y,m]=mo.m.split('-').map(Number);const n=new Date(y,m,0).getDate();const hs=capHolSet();let d=0,hol=0;
+  for(let i=1;i<=n;i++){const dt=new Date(y,m-1,i),wd=dt.getDay();const work=mo.regime==='7/0'||(mo.regime==='6/1'?wd!==0:(wd!==0&&wd!==6));if(!work)continue;d++;
+    const k=mo.m+'-'+String(i).padStart(2,'0');if(hs.has(k))hol++}
+  return {cal:d,hol}}
+function capDays(mo){const a=capAutoDays(mo);if(mo.days!==''&&mo.days!=null)return +mo.days;const hol=mo.hol!==''&&mo.hol!=null?+mo.hol:a.hol;return Math.max(0,a.cal-hol)}
+function capLineMonth(l,mo,i){
+  if(!l.on)return 0;if(l.from&&mo.m<l.from)return 0;
+  const r=+((l.rate||{})[mo.shifts]||0);if(!r)return 0;
+  const d=capDays(mo);const p=(l.pct&&l.pct[mo.m]!=null&&l.pct[mo.m]!=='')?+l.pct[mo.m]/100:1;
+  const rep=+((l.rep||[])[i]||0);const per=r/Math.max(1,+l.machines||1);
+  return Math.max(0,r*d*p-per*Math.min(rep,d))}
+function capCalc(sc){const ms=sc.months;const byType={};TYPES.forEach(t=>byType[t]=ms.map(()=>0));const byLine={};
+  sc.lines.forEach(l=>{byLine[l.id]=ms.map((mo,i)=>capLineMonth(l,mo,i));if(byType[l.type])byLine[l.id].forEach((v,i)=>byType[l.type][i]+=v)});
+  const total=ms.map((_,i)=>TYPES.reduce((a,t)=>a+byType[t][i],0));const days=ms.map(capDays);
+  return {byType,byLine,total,days,sum:total.reduce((a,b)=>a+b,0),sumType:Object.fromEntries(TYPES.map(t=>[t,byType[t].reduce((a,b)=>a+b,0)]))}}
+function capList(){const saved=Object.entries(S.cap||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));return [{id:'_tpl',tpl:true,...capTemplate()}].concat(saved)}
+function capGet(id){if(id==='_tpl'||!id)return Object.assign({id:'_tpl',tpl:true},capTemplate());const v=(S.cap||{})[id];return v?Object.assign({id},JSON.parse(JSON.stringify(v))):null}
+const capMl=m=>MSH[+m.slice(5,7)-1]+(m.slice(5,7)==='01'?' '+m.slice(2,4):'');
+
+V.moshchnost=function(){
+  const list=capList();if(!S.capSel||!list.find(x=>x.id===S.capSel))S.capSel=list.length>1?list[1].id:'_tpl';
+  if(!S.capDraft||S.capDraft.id!==S.capSel)S.capDraft=capGet(S.capSel);
+  const sc=S.capDraft,c=capCalc(sc),ms=sc.months;const canEdit=S.canWrite&&S.db;const dis=canEdit?'':'disabled';
+  const cmp=(S.capCmp||[]).filter(id=>id!==sc.id&&list.find(x=>x.id===id));
+  const num=(v,d=0)=>v?fmt(v,d):'<span class="muted">·</span>';
+  const inp=(attrs,val,w=52)=>`<input type="number" step="any" ${attrs} value="${val??''}" ${dis} style="width:${w}px;padding:4px;text-align:right">`;
+  const scenSel=`<select id="capSel" aria-label="Сценарий">${list.map(x=>`<option value="${x.id}" ${x.id===sc.id?'selected':''}>${esc(x.name||'Без названия')}${x.tpl?' (шаблон)':''}</option>`).join('')}</select>`;
+  const tools=scenSel+(canEdit?`<button id="capSave" class="pri">${sc.tpl?'Сохранить как сценарий':'Сохранить'}</button><button id="capCopy">Копия «а если…»</button>${sc.tpl?'':'<button id="capDel" class="ghost">Удалить</button>'}`:'')+`<button id="capXls">Скачать (.xlsx)</button>`;
+  const typesUsed=TYPES.filter(t=>sc.lines.some(l=>l.type===t&&l.on));
+  return header('Мощность завода','Выработка в сутки × рабочие дни − ремонты · сценарии по сменности и графику работы',tools)+
+  `<div class="kpis">${typesUsed.map(t=>`<div class="kpi"><div class="lbl"><span class="sw" style="background:var(${TVAR[t]})"></span>${t}</div><div class="v">${fmt(c.sumType[t])}</div><div class="sub"><span>за период</span><span>${fmt(c.sumType[t]/Math.max(1,c.days.reduce((a,b)=>a+b,0)),1)} в сутки</span></div></div>`).join('')}
+    <div class="kpi"><div class="lbl">Всего</div><div class="v">${fmt(c.sum)}</div><div class="sub"><span>${fmt(c.days.reduce((a,b)=>a+b,0))} раб. дней</span></div></div></div>
+  <div class="panel"><h2>Сценарий <small>${sc.tpl?'шаблон по вашему Excel — измените и сохраните под своим именем':'сохранённый сценарий'}</small></h2>
+    <div class="grid g2"><label class="f">Название<input id="capName" value="${esc(sc.name||'')}" ${dis}></label><label class="f">Комментарий<input id="capNote" value="${esc(sc.note||'')}" ${dis}></label></div>
+    ${canEdit?`<div class="row-f" style="margin-top:10px"><label class="f">Период с<input type="month" id="capFrom" value="${ms[0].m}"></label><label class="f">Месяцев<input type="number" id="capN" min="1" max="36" value="${ms.length}" style="width:80px"></label><button id="capPeriod" class="ghost">Изменить период</button>
+      <span class="muted" style="align-self:center">Быстро для всех месяцев:</span>${CAP_REG.map(r=>`<button class="ghost" data-allreg="${r}">${r}</button>`).join('')}${[1,2,3].map(s=>`<button class="ghost" data-allsh="${s}">${s} см.</button>`).join('')}</div>`:''}
+  </div>
+  <div class="panel"><h2>График работы по месяцам <small>рабочие дни считаются по режиму и праздникам; можно вписать вручную</small></h2>
+   <div class="tw"><table class="cap-t"><thead><tr><th class="l">Параметр</th>${ms.map(mo=>`<th>${capMl(mo.m)}</th>`).join('')}<th>Итого</th></tr></thead><tbody>
+    <tr><td class="l">Режим</td>${ms.map((mo,i)=>`<td><select data-mi="${i}" data-mk="regime" ${dis} style="padding:3px">${CAP_REG.map(r=>`<option ${r===mo.regime?'selected':''}>${r}</option>`).join('')}</select></td>`).join('')}<td></td></tr>
+    <tr><td class="l">Смен</td>${ms.map((mo,i)=>`<td><select data-mi="${i}" data-mk="shifts" ${dis} style="padding:3px">${[1,2,3].map(s=>`<option ${s==mo.shifts?'selected':''}>${s}</option>`).join('')}</select></td>`).join('')}<td></td></tr>
+    <tr><td class="l">Праздники, дн.</td>${ms.map((mo,i)=>`<td>${inp(`data-mi="${i}" data-mk="hol" placeholder="${capAutoDays(mo).hol}"`,mo.hol,44)}</td>`).join('')}<td></td></tr>
+    <tr><td class="l"><b>Рабочих дней</b></td>${ms.map((mo,i)=>`<td>${inp(`data-mi="${i}" data-mk="days" placeholder="${Math.max(0,capAutoDays(mo).cal-(mo.hol!==''&&mo.hol!=null?+mo.hol:capAutoDays(mo).hol))}"`,mo.days,44)}</td>`).join('')}<td><b>${fmt(c.days.reduce((a,b)=>a+b,0))}</b></td></tr>
+   </tbody></table></div><div class="note" style="margin-top:6px">Праздники из календаря сайта: ${esc((S.base.holidays||[]).filter(h=>h[0]>=ms[0].m).slice(0,8).map(h=>dru(h[0])+' '+h[1]).join(', ')||'нет')}. Если на заводе дополнительные выходные — впишите число праздничных дней или рабочие дни вручную.</div></div>
+  <div class="panel"><h2>Участки и выработка <small>блоков в сутки при 1 / 2 / 3 сменах</small></h2>
+   <div class="tw"><table class="cap-t"><thead><tr><th class="l">Вкл.</th><th class="l">Участок</th><th class="l">Тип</th><th>Машин</th><th>1 см.</th><th>2 см.</th><th>3 см.</th><th class="l">Работает с</th>${canEdit?'<th></th>':''}</tr></thead><tbody>
+   ${sc.lines.map((l,li)=>`<tr${l.on?'':' style="opacity:.55"'}><td class="l"><input type="checkbox" data-li="${li}" data-lk="on" ${l.on?'checked':''} ${dis} aria-label="Учитывать участок"></td>
+     <td class="l"><input data-li="${li}" data-lk="name" value="${esc(l.name)}" ${dis} style="width:260px;padding:4px"></td>
+     <td class="l"><select data-li="${li}" data-lk="type" ${dis} style="padding:3px">${TYPES.map(t=>`<option ${t===l.type?'selected':''}>${t}</option>`).join('')}</select></td>
+     <td>${inp(`data-li="${li}" data-lk="machines" min="1"`,l.machines,44)}</td>
+     ${[1,2,3].map(s=>`<td>${inp(`data-li="${li}" data-lk="rate" data-sh="${s}"`,(l.rate||{})[s],56)}</td>`).join('')}
+     <td class="l"><input type="month" data-li="${li}" data-lk="from" value="${l.from||''}" ${dis} style="padding:3px"></td>
+     ${canEdit?`<td><button class="ghost" data-dell="${li}" title="Удалить участок" aria-label="Удалить участок">✕</button></td>`:''}</tr>`).join('')}
+   </tbody></table></div>${canEdit?'<button id="capAddLine" class="ghost" style="margin-top:8px">+ Участок</button>':''}
+   <div class="note" style="margin-top:6px">«Машин» нужно для учёта ремонта: в день ремонта теряется выработка одной машины (сутки ÷ машин). «Работает с» — участок начинает выпуск с этого месяца (например, 2 очередь или кассета ПМК).</div></div>
+  <div class="panel"><h2>Ремонты и выход на мощность <small>по месяцам; пусто = 0 дней ремонта и 100% выхода</small></h2>
+   <div class="tw"><table class="cap-t"><thead><tr><th class="l">Участок</th><th class="l"></th>${ms.map(mo=>`<th>${capMl(mo.m)}</th>`).join('')}</tr></thead><tbody>
+   ${sc.lines.filter(l=>l.on).map(l=>{const li=sc.lines.indexOf(l);return `<tr><td class="l" rowspan="2"><b>${esc(l.name)}</b></td><td class="l muted">ремонт, дн.</td>${ms.map((mo,i)=>`<td>${inp(`data-li="${li}" data-rep="${i}"`,(l.rep||[])[i]||'',40)}</td>`).join('')}</tr>
+     <tr><td class="l muted">выход, %</td>${ms.map(mo=>`<td>${inp(`data-li="${li}" data-pct="${mo.m}" placeholder="100"`,(l.pct||{})[mo.m]??'',48)}</td>`).join('')}</tr>`}).join('')}
+   </tbody></table></div></div>
+  <div class="panel"><h2>Мощность по месяцам <small>шт.</small></h2><div class="chart" style="height:280px"><canvas id="cCap"></canvas></div>
+   <div class="tw" style="margin-top:10px"><table class="cap-t"><thead><tr><th class="l">Тип</th>${ms.map(mo=>`<th>${capMl(mo.m)}</th>`).join('')}<th>Итого</th><th>В сутки</th></tr></thead><tbody>
+    ${typesUsed.map(t=>`<tr><td class="l"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(${TVAR[t]})"></span> ${t}</td>${c.byType[t].map(v=>`<td>${num(v)}</td>`).join('')}<td><b>${fmt(c.sumType[t])}</b></td><td>${fmt(c.sumType[t]/Math.max(1,c.days.reduce((a,b)=>a+b,0)),1)}</td></tr>`).join('')}
+    <tr><td class="l"><b>Всего</b></td>${c.total.map(v=>`<td><b>${num(v)}</b></td>`).join('')}<td><b>${fmt(c.sum)}</b></td><td><b>${fmt(c.sum/Math.max(1,c.days.reduce((a,b)=>a+b,0)),1)}</b></td></tr>
+    <tr><td class="l muted">Рабочих дней</td>${c.days.map(v=>`<td class="muted">${v}</td>`).join('')}<td class="muted">${fmt(c.days.reduce((a,b)=>a+b,0))}</td><td></td></tr>
+   </tbody></table></div></div>
+  <div class="panel"><h2>Сравнение сценариев <small>отметьте сценарии, чтобы сравнить с текущим</small></h2>
+   <div class="row-f">${list.filter(x=>x.id!==sc.id).map(x=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-cmp="${x.id}" ${cmp.includes(x.id)?'checked':''}> ${esc(x.name||'Без названия')}</label>`).join('')||'<span class="muted">Сохраните хотя бы один сценарий, чтобы сравнивать</span>'}</div>
+   ${cmp.length?capCmpHtml(sc,c,cmp.map(id=>capGet(id))):''}</div>`;
+};
+function capCmpHtml(sc,c,others){
+  const rows=[{n:sc.name+' (текущий)',c}].concat(others.map(o=>({n:o.name,c:capCalc(o),o})));
+  const allT=TYPES.filter(t=>rows.some(r=>r.c.sumType[t]));
+  return `<div class="chart" style="height:240px;margin-top:10px"><canvas id="cCapCmp"></canvas></div>
+  <div class="tw" style="margin-top:10px"><table class="cap-t"><thead><tr><th class="l">Сценарий</th><th class="l">Период</th>${allT.map(t=>`<th>${t}</th>`).join('')}<th>Всего</th><th>Разница</th><th>Раб. дней</th></tr></thead><tbody>
+  ${rows.map((r,i)=>{const ms=(r.o||sc).months;return `<tr><td class="l"><b>${esc(r.n)}</b></td><td class="l muted">${capMl(ms[0].m)} — ${capMl(ms[ms.length-1].m)}</td>${allT.map(t=>`<td>${fmt(r.c.sumType[t])}</td>`).join('')}<td><b>${fmt(r.c.sum)}</b></td><td>${i?`<span class="pill ${r.c.sum-c.sum>=0?'good':'warn'}">${r.c.sum-c.sum>=0?'+':''}${fmt(r.c.sum-c.sum)}</span>`:''}</td><td>${fmt(r.c.days.reduce((a,b)=>a+b,0))}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+}
+V.moshchnost.after=function(){
+  const sc=S.capDraft;const ms=sc.months;const c=capCalc(sc);
+  mkChart($('#cCap'),{type:'bar',data:{labels:ms.map(mo=>capMl(mo.m)),datasets:TYPES.filter(t=>c.sumType[t]).map(t=>({label:t,data:c.byType[t].map(v=>Math.round(v)),backgroundColor:tc(t),stack:'s'}))},options:{plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true}}}});
+  const cmp=(S.capCmp||[]).filter(id=>id!==sc.id);
+  if(cmp.length&&$('#cCapCmp')){const others=cmp.map(capGet).filter(Boolean);const pal=['--accent','--c-sob','--c-sb','--c-kol','--c-pmk'];
+    mkChart($('#cCapCmp'),{type:'line',data:{labels:ms.map(mo=>capMl(mo.m)),datasets:[{label:sc.name,data:c.total.map(Math.round),borderColor:css('--c-ob'),backgroundColor:css('--c-ob'),borderWidth:3}].concat(others.map((o,i)=>{const oc=capCalc(o);return {label:o.name,data:ms.map(mo=>{const j=o.months.findIndex(x=>x.m===mo.m);return j<0?null:Math.round(oc.total[j])}),borderColor:css(pal[i%pal.length]),backgroundColor:css(pal[i%pal.length]),borderWidth:2,borderDash:[5,4]}}))},options:{plugins:{legend:{display:true,position:'bottom'}}}})}
+  const rr=()=>render();
+  $('#capSel').onchange=e=>{S.capSel=e.target.value;S.capDraft=null;rr()};
+  document.querySelectorAll('[data-cmp]').forEach(b=>b.onchange=()=>{const s=new Set(S.capCmp||[]);b.checked?s.add(b.dataset.cmp):s.delete(b.dataset.cmp);S.capCmp=[...s];rr()});
+  const x=$('#capXls');if(x)x.onclick=async()=>{const cc=capCalc(sc);const aoa=[['Сценарий: '+sc.name],[],['Параметр',...ms.map(mo=>mo.m),'Итого'],['Режим',...ms.map(mo=>mo.regime)],['Смен',...ms.map(mo=>mo.shifts)],['Рабочих дней',...cc.days,cc.days.reduce((a,b)=>a+b,0)],[]]
+      .concat(sc.lines.filter(l=>l.on).map(l=>[l.name+' ('+l.type+')',...cc.byLine[l.id].map(v=>Math.round(v*10)/10),Math.round(cc.byLine[l.id].reduce((a,b)=>a+b,0))])).concat([[]])
+      .concat(TYPES.filter(t=>cc.sumType[t]).map(t=>[t,...cc.byType[t].map(v=>Math.round(v)),Math.round(cc.sumType[t])])).concat([['Всего',...cc.total.map(v=>Math.round(v)),Math.round(cc.sum)]]);
+    await saveXlsx('Мощность',aoa,'moshchnost-'+(sc.name||'scenariy').replace(/[^\wа-яё-]+/gi,'_')+'.xlsx')};
+  if(!(S.canWrite&&S.db))return;
+  const set=(fn)=>{fn(sc);rr()};
+  $('#capName').onchange=e=>{sc.name=e.target.value.trim()};$('#capNote').onchange=e=>{sc.note=e.target.value.trim()};
+  document.querySelectorAll('[data-mk]').forEach(el=>el.onchange=()=>set(s=>{const mo=s.months[+el.dataset.mi],k=el.dataset.mk;mo[k]=k==='regime'?el.value:k==='shifts'?+el.value:(el.value===''?'':+el.value)}));
+  document.querySelectorAll('[data-allreg]').forEach(b=>b.onclick=()=>set(s=>s.months.forEach(mo=>mo.regime=b.dataset.allreg)));
+  document.querySelectorAll('[data-allsh]').forEach(b=>b.onclick=()=>set(s=>s.months.forEach(mo=>mo.shifts=+b.dataset.allsh)));
+  document.querySelectorAll('[data-lk]').forEach(el=>el.onchange=()=>set(s=>{const l=s.lines[+el.dataset.li],k=el.dataset.lk;
+    if(k==='on')l.on=el.checked;else if(k==='rate'){l.rate=l.rate||{};l.rate[el.dataset.sh]=el.value===''?'':+el.value}else if(k==='machines')l.machines=el.value===''?1:+el.value;else l[k]=el.value}));
+  document.querySelectorAll('[data-rep]').forEach(el=>el.onchange=()=>set(s=>{const l=s.lines[+el.dataset.li];l.rep=l.rep||[];l.rep[+el.dataset.rep]=el.value===''?0:+el.value}));
+  document.querySelectorAll('[data-pct]').forEach(el=>el.onchange=()=>set(s=>{const l=s.lines[+el.dataset.li];l.pct=l.pct||{};if(el.value==='')delete l.pct[el.dataset.pct];else l.pct[el.dataset.pct]=+el.value}));
+  document.querySelectorAll('[data-dell]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='точно?';return}set(s=>s.lines.splice(+b.dataset.dell,1))});
+  const al=$('#capAddLine');if(al)al.onclick=()=>set(s=>s.lines.push({id:'l'+Date.now().toString(36),name:'Новый участок',type:'ОБ',on:true,machines:1,rate:{1:'',2:'',3:''},from:'',pct:{},rep:[]}));
+  const pp=$('#capPeriod');if(pp)pp.onclick=()=>{const f=$('#capFrom').value,n=Math.max(1,Math.min(36,+$('#capN').value||12));if(!f)return;
+    set(s=>{const old=s.months;const nm=capDefaultMonths(f,n).map(mo=>Object.assign(mo,old.find(o=>o.m===mo.m)||{regime:old[old.length-1].regime,shifts:old[old.length-1].shifts}));
+      s.lines.forEach(l=>{const r=[];nm.forEach((mo,i)=>{const j=old.findIndex(o=>o.m===mo.m);r[i]=j>=0?(l.rep||[])[j]||0:0});l.rep=r});s.months=nm})};
+  const save=async(asNew)=>{const d=JSON.parse(JSON.stringify(sc));delete d.id;delete d.tpl;d.name=(d.name||'Сценарий').trim();d.by=S.uid||'';d.at=new Date().toISOString();
+    if(asNew&&Object.values(S.cap||{}).some(v=>v.name===d.name))d.name+=' ('+new Date().toLocaleDateString('ru-RU')+')';
+    try{if(asNew){const ref=await S.db.collection('capScen').add(d);S.capSel=ref&&ref.id?ref.id:S.capSel;S.capDraft=null}else{await S.db.doc('capScen/'+sc.id).set(d)}toast('Сценарий сохранён: '+d.name);rr()}catch(e){dbErr(e)}};
+  $('#capSave').onclick=()=>save(sc.tpl);
+  $('#capCopy').onclick=()=>{sc.name=(sc.tpl?'Вариант':sc.name)+' — а если…';save(true)};
+  const del=$('#capDel');if(del)del.onclick=async()=>{if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='Нажмите ещё раз для удаления';return}try{await S.db.doc('capScen/'+sc.id).delete();S.capSel='_tpl';S.capDraft=null;toast('Сценарий удалён');rr()}catch(e){dbErr(e)}};
+};
 
 /* ---------- router ---------- */
 function render(){
