@@ -21,7 +21,7 @@
 #mxLogin input{padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:8px;font:inherit;background:transparent;color:inherit}
 #mxLogin button{padding:10px;border:0;border-radius:8px;background:var(--acc,#1f6feb);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #mxLogin .err{color:#c62828;font-size:13px;min-height:18px}
-#mxOut{margin-left:8px;padding:4px 10px;border:1px solid var(--line,#ccd);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}`;
+#mxOut,#mxBackup{margin-left:8px;padding:4px 10px;border:1px solid var(--line,#ccd);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}`;
     document.head.appendChild(s);
   }
 
@@ -70,10 +70,53 @@
       b.onclick = () => showLogin();
     }
     st.parentNode.appendChild(b);
+    if (session && me && me.role === 'admin') {
+      const k = document.createElement('button');
+      k.id = 'mxBackup'; k.type = 'button'; k.textContent = 'Копия базы';
+      k.title = 'Скачать все данные сайта одним файлом';
+      k.onclick = () => backup(k);
+      st.parentNode.appendChild(k);
+    }
+  }
+
+  /* ---------- резервная копия (только admin) ---------- */
+  async function readAll(table, cols, order) {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from(table).select(cols).order(order).range(from, from + 999);
+      if (error) throw error;
+      out.push(...data);
+      if (data.length < 1000) break;
+    }
+    return out;
+  }
+
+  async function backup(btn) {
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Собираю копию…';
+    try {
+      const docs = await readAll('docs', 'path,col,id,data,updated_by,updated_at', 'path');
+      const files = {};
+      for (const name of ['data.json', 'journal.json', 'houses.json']) {
+        const { data, error } = await sb.storage.from(BUCKET).download(name);
+        if (error) { files[name] = null; continue; }
+        const text = await data.text();
+        try { files[name] = JSON.parse(text); } catch (e) { files[name] = text; }
+      }
+      const dump = { app: 'modex-planning', made_at: new Date().toISOString(), made_by: me && me.name, docs, files };
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      await downloadsApi.save({ filename: 'modex-backup-' + stamp + '.json', data: new Blob([JSON.stringify(dump)], { type: 'application/json' }) });
+      btn.textContent = 'Копия скачана';
+    } catch (e) {
+      console.error(e);
+      btn.textContent = 'Ошибка копии';
+      alert('Не удалось собрать копию базы: ' + (e.message || e));
+    }
+    setTimeout(() => { btn.disabled = false; btn.textContent = label; }, 3000);
   }
 
   async function loadMe() {
-    const { data } = await sb.from('app_users').select('id,name,email,role').eq('id', session.user.id).maybeSingle();
+    const { data } = await sb.from('app_users').select('id,name,role').eq('id', session.user.id).maybeSingle();
     me = data || { id: session.user.id, name: session.user.email, role: 'viewer' };
   }
 
