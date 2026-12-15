@@ -1,0 +1,39 @@
+# Не даёт бесплатному проекту Supabase уйти на паузу (пауза наступает после 7 дней без запросов).
+# Раз в 3 дня делает лёгкий запрос к таблице docs открытым ключом из config.js.
+# Запустить вручную: вкладка Actions → «Пинг Supabase» → Run workflow.
+name: Пинг Supabase
+
+on:
+  schedule:
+    - cron: '17 3 */3 * *'   # 03:17 UTC (08:17 по Астане) каждые 3 дня
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Запрос к базе
+        run: |
+          URL=$(grep -oE "url: *'[^']+'" config.js | sed -E "s/url: *'([^']+)'/\1/")
+          KEY=$(grep -oE "key: *'[^']+'" config.js | sed -E "s/key: *'([^']+)'/\1/")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Не удалось прочитать url/key из config.js"; exit 1; fi
+          for i in 1 2 3; do
+            CODE=$(curl -s -o /tmp/resp.txt -w '%{http_code}' --max-time 30 \
+              -H "apikey: $KEY" \
+              "$URL/rest/v1/docs?select=path&limit=1")
+            echo "Попытка $i: HTTP $CODE"
+            if [ "$CODE" = "200" ]; then echo "База отвечает."; exit 0; fi
+            cat /tmp/resp.txt; echo
+            sleep 20
+          done
+          echo "::error::Supabase не ответил. Если проект на паузе, включите его кнопкой Restore в панели Supabase."
+          exit 1
